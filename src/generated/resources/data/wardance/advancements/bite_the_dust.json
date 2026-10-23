@@ -1,5 +1,5 @@
 {
-  "parent": "wardance:root",
+  "parent": "wardance:taunt",
   "criteria": {
     "skill": {
       "conditions": {

@@ -1,6 +1,5 @@
 package jackiecrazy.wardance.skill.bursts;
 
-import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.capability.stylish.StylishData;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
 import jackiecrazy.footwork.event.GainAdrenalineEvent;
@@ -10,7 +9,7 @@ import jackiecrazy.footwork.move.motionframe.HitInfo;
 import jackiecrazy.footwork.utils.ActionJsonAdapters;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.registries.WarEntities;
 import jackiecrazy.wardance.entity.skill.JackpotCoin;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillData;

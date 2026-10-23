@@ -2,7 +2,7 @@ package jackiecrazy.wardance.networking.meta;
 
 import jackiecrazy.wardance.capability.skill.CasterData;
 import jackiecrazy.wardance.items.ManualItem;
-import jackiecrazy.wardance.items.WarItems;
+import jackiecrazy.wardance.registries.WarItems;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;

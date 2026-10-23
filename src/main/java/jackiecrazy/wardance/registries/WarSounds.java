@@ -1,11 +1,9 @@
-package jackiecrazy.wardance;
+package jackiecrazy.wardance.registries;
 
+import jackiecrazy.wardance.WarDance;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.registries.DeferredRegister;
-
-import java.util.function.Supplier;
 
 public class WarSounds {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =

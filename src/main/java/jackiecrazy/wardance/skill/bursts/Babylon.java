@@ -13,7 +13,7 @@ import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
 import jackiecrazy.wardance.capability.quiver.QuiverData;
 import jackiecrazy.wardance.capability.skill.CasterData;
 import jackiecrazy.wardance.config.weapon.WeaponStats;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.registries.WarEntities;
 import jackiecrazy.wardance.entity.skill.BabylonPortal;
 import jackiecrazy.wardance.event.PlayInteractionEvent;
 import jackiecrazy.wardance.skill.Skill;

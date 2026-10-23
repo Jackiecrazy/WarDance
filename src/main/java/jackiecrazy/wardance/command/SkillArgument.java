@@ -10,7 +10,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.skill.Skill;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.SuggestionProviders;

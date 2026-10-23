@@ -281,6 +281,7 @@ public class EntityHandler {
                 ICombatCapability cap = CombatData.getCap(elb);
                 if (cap.isStunned() || mustUpdate.containsValue(e.getEntity()))
                     cap.serverTick();
+                AerialModeData.getCap(elb).tick();
                 MobEffectInstance nau = elb.getEffect(MobEffects.CONFUSION);
                 float nausea = nau==null ? 0 : (nau.getAmplifier() + 1) * GeneralConfig.nausea;
                 if (nausea > 0) cap.consumePosture(null, nausea, 0, false);

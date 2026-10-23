@@ -1,6 +1,6 @@
 package jackiecrazy.wardance.client.screen.ponder;
 
-import jackiecrazy.wardance.WarContainers;
+import jackiecrazy.wardance.registries.WarContainers;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;

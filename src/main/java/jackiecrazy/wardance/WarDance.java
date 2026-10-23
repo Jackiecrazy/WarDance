@@ -1,7 +1,9 @@
 package jackiecrazy.wardance;
 
 import jackiecrazy.footwork.client.render.ItemEntityRenderer;
+import jackiecrazy.footwork.move.motionframe.HitEffects;
 import jackiecrazy.wardance.api.WarAttributes;
+import jackiecrazy.wardance.capability.aerial.AerialModeData;
 import jackiecrazy.wardance.capability.aerial.IAerialMode;
 import jackiecrazy.wardance.capability.charging.IChargingSpeed;
 import jackiecrazy.wardance.capability.flyingweapon.IFlyingWeapon;
@@ -24,10 +26,7 @@ import jackiecrazy.wardance.config.*;
 import jackiecrazy.wardance.config.weapon.BCBackupProvider;
 import jackiecrazy.wardance.config.weapon.TwohandingStats;
 import jackiecrazy.wardance.config.weapon.WeaponStats;
-import jackiecrazy.wardance.entity.GrappleEntity;
-import jackiecrazy.wardance.entity.WarEntities;
-import jackiecrazy.wardance.entity.skill.JackpotCoin;
-import jackiecrazy.wardance.items.WarItems;
+import jackiecrazy.wardance.registries.*;
 import jackiecrazy.wardance.loot.ScrollLootModifier;
 import jackiecrazy.wardance.move.actions.WarActionsRegistry;
 import jackiecrazy.wardance.move.conditions.WarConditionsRegistry;
@@ -40,7 +39,6 @@ import jackiecrazy.wardance.networking.skill.SelectSkillPacket;
 import jackiecrazy.wardance.networking.skill.UpdateMarkPacket;
 import jackiecrazy.wardance.networking.skill.UpdateSkillSelectionPacket;
 import jackiecrazy.wardance.networking.sync.*;
-import jackiecrazy.wardance.skill.WarSkills;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
@@ -48,10 +46,6 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -92,14 +86,20 @@ public class WarDance {
     public static final Logger LOGGER = LogManager.getLogger();
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final RegistryObject<CreativeModeTab> WARTAB = TABS.register("scrolls", () -> CreativeModeTab.builder().icon(() -> new ItemStack(WarItems.SCROLL.get())).title(Component.translatable("itemGroup.wardance.scrolls")).build());
-    public static final TagKey<DamageType> NO_DARKTIDE_DMG = TagKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("wardance", "no_composure"));
-    public static final TagKey<DamageType> NO_SPIRIT_COST = TagKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("wardance", "no_spirit_cost"));
     private static final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES = DeferredRegister.create(ForgeRegistries.COMMAND_ARGUMENT_TYPES, "forge");
     private static final RegistryObject<SingletonArgumentInfo<SkillArgument>> WARDANCE_COMMAND_SKI_ARGUMENT_TYPE = COMMAND_ARGUMENT_TYPES.register("war_skills", () -> ArgumentTypeInfos.registerByClass(SkillArgument.class, SingletonArgumentInfo.contextFree(SkillArgument::skill)));
     private static final RegistryObject<SingletonArgumentInfo<CategoryArgument>> WARDANCE_COMMAND_CAT_ARGUMENT_TYPE = COMMAND_ARGUMENT_TYPES.register("war_categories", () -> ArgumentTypeInfos.registerByClass(CategoryArgument.class, SingletonArgumentInfo.contextFree(CategoryArgument::color)));
     public static int lastReport = 0;
 
     public WarDance() {
+        //register extra hit effects
+        HitEffects.HitEffectRegistry.register((effect, hitter, target, hand, stack) -> {
+            // read the stall value however you exposed it
+            int stall = effect.getStall();
+            if (stall!=0) {
+                AerialModeData.getCap(target).setStallFrames(stall);
+            }
+        });
 
         // Register the setup method for modloading
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
@@ -127,6 +127,7 @@ public class WarDance {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ResourceConfig.CONFIG_SPEC, MODID + "/resources.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.CONFIG_SPEC, MODID + "/client.toml");
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        WarSerializers.DEF_REG.register(bus);
         WarAttributes.ATTRIBUTES.register(bus);
         WarSkills.SUPPLIER = WarSkills.SKILLS.makeRegistry(RegistryBuilder::new);
         WarSkills.SKILLS.register(bus);
@@ -143,7 +144,6 @@ public class WarDance {
 
     private void setup(final FMLCommonSetupEvent event) {
         // some preinit code
-        EntityDataSerializers.registerSerializer(GrappleEntity.RETRACTING);
         //packets
         int index = 0;
         CombatChannel.INSTANCE.registerMessage(index++, UpdateClientResourcePacket.class, new UpdateClientResourcePacket.Encoder(), new UpdateClientResourcePacket.Decoder(), new UpdateClientResourcePacket.Handler());
@@ -181,7 +181,8 @@ public class WarDance {
         CombatChannel.INSTANCE.registerMessage(index++, SwapAttackPacket.class, new SwapAttackPacket.Encoder(), new SwapAttackPacket.Decoder(), new SwapAttackPacket.Handler());
         CombatChannel.INSTANCE.registerMessage(index++, UpdateWallPacket.class, new UpdateWallPacket.Encoder(), new UpdateWallPacket.Decoder(), new UpdateWallPacket.Handler());
         CombatChannel.INSTANCE.registerMessage(index++, ResetAirJumpPacket.class, new ResetAirJumpPacket.Encoder(), new ResetAirJumpPacket.Decoder(), new ResetAirJumpPacket.Handler());
-        CombatChannel.INSTANCE.registerMessage(index++, UpdateAirPacket.class, new UpdateAirPacket.Encoder(), new UpdateAirPacket.Decoder(), new UpdateAirPacket.Handler());
+        CombatChannel.INSTANCE.registerMessage(index++, UpdateAerialGravityPacket.class, new UpdateAerialGravityPacket.Encoder(), new UpdateAerialGravityPacket.Decoder(), new UpdateAerialGravityPacket.Handler());
+        CombatChannel.INSTANCE.registerMessage(index++, UpdateAerialStallPacket.class, new UpdateAerialStallPacket.Encoder(), new UpdateAerialStallPacket.Decoder(), new UpdateAerialStallPacket.Handler());
         CombatChannel.INSTANCE.registerMessage(index++, AerialModePacket.class, new AerialModePacket.Encoder(), new AerialModePacket.Decoder(), new AerialModePacket.Handler());
         CombatChannel.INSTANCE.registerMessage(index++, UpdateFlyingWeaponPacket.class, new UpdateFlyingWeaponPacket.Encoder(), new UpdateFlyingWeaponPacket.Decoder(), new UpdateFlyingWeaponPacket.Handler());
         CombatChannel.INSTANCE.registerMessage(index++, OpenQuiverScreenPacket.class, new OpenQuiverScreenPacket.Encoder(), new OpenQuiverScreenPacket.Decoder(), new OpenQuiverScreenPacket.Handler());

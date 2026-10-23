@@ -2,7 +2,7 @@ package jackiecrazy.wardance.client;
 
 import com.google.gson.JsonObject;
 import jackiecrazy.wardance.skill.Skill;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.model.generators.ModelBuilder;

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.capability.stylish.IStyleCapability;
 import jackiecrazy.footwork.capability.stylish.StylishData;
-import jackiecrazy.footwork.utils.RaytraceHelper;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.capability.aerial.AerialModeData;
 import jackiecrazy.wardance.capability.aerial.IAerialMode;
@@ -13,7 +12,7 @@ import jackiecrazy.wardance.capability.skill.CasterData;
 import jackiecrazy.wardance.capability.skill.ISkillCapability;
 import jackiecrazy.wardance.client.screen.skill.SkillCastScreen;
 import jackiecrazy.wardance.config.QiCosts;
-import jackiecrazy.wardance.entity.GrappleEntity;
+import jackiecrazy.wardance.entity.GrappleAction;
 import jackiecrazy.wardance.networking.CombatChannel;
 import jackiecrazy.wardance.networking.combat.CombatModePacket;
 import jackiecrazy.wardance.networking.combat.KickPacket;
@@ -130,11 +129,11 @@ public class Keybinds {
             if (FlyingWeaponData.getCap(p).hasGrapple()) {
                 //chargeYankTime++;
                 if(p.isShiftKeyDown()){
-                    CombatChannel.INSTANCE.sendToServer(new UnhookPacket(GrappleEntity.ACTION.YANK));
-                    FlyingWeaponData.getCap(mc.player).getGrapple().retract(GrappleEntity.ACTION.YANK);
+                    CombatChannel.INSTANCE.sendToServer(new UnhookPacket(GrappleAction.YANK));
+                    FlyingWeaponData.getCap(mc.player).getGrapple().retract(GrappleAction.YANK);
                 }else {
-                    CombatChannel.INSTANCE.sendToServer(new UnhookPacket(GrappleEntity.ACTION.ZIP));
-                    FlyingWeaponData.getCap(mc.player).getGrapple().retract(GrappleEntity.ACTION.ZIP);
+                    CombatChannel.INSTANCE.sendToServer(new UnhookPacket(GrappleAction.ZIP));
+                    FlyingWeaponData.getCap(mc.player).getGrapple().retract(GrappleAction.ZIP);
                     AerialModeData.getCap(mc.player).setState(IAerialMode.WallState.NONE);
                 }
             } else {

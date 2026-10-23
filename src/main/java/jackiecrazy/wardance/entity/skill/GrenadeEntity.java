@@ -8,7 +8,7 @@ import jackiecrazy.wardance.advancement.WarAdvancements;
 import jackiecrazy.wardance.capability.skill.CasterData;
 import jackiecrazy.wardance.skill.SkillColors;
 import jackiecrazy.wardance.skill.SkillData;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import jackiecrazy.wardance.utils.SkillUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;

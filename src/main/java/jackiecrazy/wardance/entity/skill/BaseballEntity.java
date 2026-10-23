@@ -6,12 +6,13 @@ import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.capability.resources.ICombatCapability;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.utils.GeneralUtils;
 import jackiecrazy.footwork.utils.TargetingUtils;
 import jackiecrazy.wardance.config.MobSpecs;
 import jackiecrazy.wardance.entity.CustomProjectile;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -117,7 +118,7 @@ public class BaseballEntity extends CustomProjectile {
         if(level().isClientSide())return;
 //        if (tickCount < 20)
             getTetheringEntity().setPos(position())/*.moveTo(position())*/;
-        if (getState() == FlyingItemEntity.STATE.FOLLOW && getMotionTarget() == getOwner() && isIdle()) {
+        if (getState() == FlyingWeaponState.FOLLOW && getMotionTarget() == getOwner() && isIdle()) {
             autoYeet();
         } else if (getTetheringEntity() instanceof LivingEntity target) {
             //friendly throws can be canceled

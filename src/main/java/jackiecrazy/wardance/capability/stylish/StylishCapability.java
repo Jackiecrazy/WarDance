@@ -3,8 +3,10 @@ package jackiecrazy.wardance.capability.stylish;
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.capability.resources.ICombatCapability;
 import jackiecrazy.footwork.capability.stylish.IStyleCapability;
+import jackiecrazy.footwork.utils.GeneralUtils;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.api.WarAttributes;
+import jackiecrazy.wardance.api.WarTags;
 import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
 import jackiecrazy.wardance.config.CombatConfig;
 import jackiecrazy.wardance.networking.CombatChannel;
@@ -21,7 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -56,6 +58,7 @@ public class StylishCapability implements IStyleCapability {
     private double deathDoorReduction = 0;
     private int hitTimer = 0;
     private boolean recalcHealth = true;
+    private float prevCombo;
 
     public StylishCapability(LivingEntity dude) {
         this.dude = new WeakReference<>(dude);
@@ -146,8 +149,14 @@ public class StylishCapability implements IStyleCapability {
             adrenalineTimer--;
         hitTimer--;
         if (adrenalineTimer <= 0) {
-            if ((hitTimer < -800 || guy.hasEffect(MobEffects.REGENERATION)) && deathDoorReduction != 0) {
-                deathDoorReduction += 0.00125;
+            int extraLevels = 0;
+            for (MobEffectInstance mei : guy.getActiveEffects()) {
+                if (WarTags.C.contains(mei.getEffect()))
+                    extraLevels += (mei.getAmplifier() + 1);
+            }
+            hitTimer = GeneralUtils.randomRound(hitTimer - (extraLevels * 0.3));
+            if ((hitTimer < -800) && deathDoorReduction != 0) {
+                deathDoorReduction += 0.00125 * (1 + (extraLevels / (extraLevels + 2d)));
                 recalcHealth = true;
                 deathDoorReduction = Math.min(deathDoorReduction, 0);
                 if (deathDoorReduction == 0) {
@@ -174,6 +183,7 @@ public class StylishCapability implements IStyleCapability {
                 if (getCombo() > ComboRanks.A) {
                     stabilize();
                     if (guy instanceof Player pl) {
+                        //pl.setHealth(pl.getMaxHealth());
                         pl.displayClientMessage(Component.translatable("wardance.deathdoor.recovered").withStyle(ChatFormatting.GREEN), true);
                     }
                 } else if (guy.getMaxHealth() <= 1) {
@@ -196,7 +206,7 @@ public class StylishCapability implements IStyleCapability {
             if (!(guy instanceof FakePlayer) && guy instanceof ServerPlayer sp)
                 CombatChannel.INSTANCE.send(PacketDistributor.PLAYER.with(() -> sp), new UpdateClientStylePacket(guy.getId(), write()));
 
-            dirty=false;
+            dirty = false;
         }
     }
 
@@ -223,8 +233,6 @@ public class StylishCapability implements IStyleCapability {
         return combo;
     }
 
-    private float prevCombo;
-
     @Override
     public void addCombo(float amount, @Nonnull String source) {
         //calculate freshness
@@ -240,16 +248,17 @@ public class StylishCapability implements IStyleCapability {
             //fully rally if super duper fresh
             if (fresh >= 1)
                 CombatData.getCap(le).rally(1);
-            final float effectiveCombo = getCombo() - 1;
-            if(effectiveCombo!=prevCombo) {
+            final float effectiveCombo = Math.min(3, getCombo() - 1);
+            if (effectiveCombo != prevCombo) {
                 SkillUtils.modifyAttribute(le, Attributes.MOVEMENT_SPEED, STYLISH, 0.06 * effectiveCombo, AttributeModifier.Operation.MULTIPLY_BASE);
                 SkillUtils.modifyAttribute(le, Attributes.ATTACK_SPEED, STYLISH, 0.02 * effectiveCombo, AttributeModifier.Operation.MULTIPLY_TOTAL);
                 SkillUtils.modifyAttribute(le, WarAttributes.SKILL_EFFECTIVENESS.get(), STYLISH, 0.02 * effectiveCombo, AttributeModifier.Operation.MULTIPLY_TOTAL);
                 SkillUtils.modifyAttribute(le, WarAttributes.AIR_GRAVITY.get(), STYLISH, -Math.min(0.9, 0.15 * effectiveCombo), AttributeModifier.Operation.MULTIPLY_TOTAL);
                 SkillUtils.modifyAttribute(le, ForgeMod.ENTITY_REACH.get(), STYLISH, 0.02 * effectiveCombo, AttributeModifier.Operation.MULTIPLY_TOTAL);
                 SkillUtils.modifyAttribute(le, Attributes.LUCK, STYLISH, effectiveCombo, AttributeModifier.Operation.ADDITION);
-                FlyingWeaponData.getCap(le).getWeapon(InteractionHand.MAIN_HAND).ifPresent(fwe -> fwe.setSpeed(1 + effectiveCombo * 0.1f));
-                FlyingWeaponData.getCap(le).getWeapon(InteractionHand.OFF_HAND).ifPresent(fwe -> fwe.setSpeed(1 + effectiveCombo * 0.1f));
+                final float weaponSpeed = Math.min(1.3f, 1 + effectiveCombo * 0.1f);
+                FlyingWeaponData.getCap(le).getWeapon(InteractionHand.MAIN_HAND).ifPresent(fwe -> fwe.setSpeed(weaponSpeed));
+                FlyingWeaponData.getCap(le).getWeapon(InteractionHand.OFF_HAND).ifPresent(fwe -> fwe.setSpeed(weaponSpeed));
                 prevCombo = effectiveCombo;
             }
         }
@@ -417,10 +426,10 @@ public class StylishCapability implements IStyleCapability {
         deathDoorReduction = t.getDouble("healthDown");
         hitTimer = t.getInt("hit");
         ListTag fresh = t.getList("freshness", Tag.TAG_STRING);
-        if(!fresh.isEmpty())freshness.clear();
+        if (!fresh.isEmpty()) freshness.clear();
         Collections.reverse(fresh);
-        for(Tag s:fresh){
-            if(s instanceof StringTag st){
+        for (Tag s : fresh) {
+            if (s instanceof StringTag st) {
                 freshness.add(st.getAsString());
             }
         }

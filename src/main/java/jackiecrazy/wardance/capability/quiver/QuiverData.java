@@ -39,7 +39,7 @@ public class QuiverData implements ICapabilityProvider, INBTSerializable<Compoun
             SkillColors.cyan, SkillColors.purple, SkillColors.gold
     };
     public static final int NUM_QUIVERS = 1;
-    public static final int SLOTS_PER_QUIVER = 12;
+    public static final int SLOTS_PER_QUIVER = 7;
     public static final int OVERFLOW_SIZE = 5;
 
     private final ItemStackHandler[] quivers = new ItemStackHandler[NUM_QUIVERS];

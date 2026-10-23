@@ -13,65 +13,22 @@
     "attack": 10,
     "defend": 0.3,
     "standing": {
-      "tags": ["pressure","control"],
-      "type": "animation",
-      "duration": 20,
-      "easing": "IN_SINE",
-      "frames": [
-        {
-          "direction": [
-            0, 0, 1
-          ],
-          "offset": [
-            0, 0, 0
-          ],
-          "effects": {
-            "attack_info": {
-              "damage_scale": 1,
-              "drag": {
-                "duration": 60,
-                "strength": 2
-              }
-            },
-            "effects": [
-              "WEAPON", "TRAIL"
-            ]
-          }
-        }, {
-          "direction": [
-            0, 0, 1
-          ],
-          "offset": [
-            0, 0, 1.3
-          ]
+      "tags": ["pressure", "control"],
+      "type": "sweep",
+      "sweep": "LINE",
+      "knockback": 0.4,
+      "damage_scale": 0.75,
+      "sweep_base": 0.4,
+      "cooldown_refund": 0.5,
+      "attack_info": {
+        "drag": {
+          "duration": 5,
+          "strength": 1
         }
-      ],
-      "overrides": [
-        {
-          "condition": {
-            "ID": "has_effect",
-            "effect": "footwork:exposed",
-            "minimum_potency": 0
-          },
-          "override": {
-            "type": "sweep",
-            "sweep": "LINE",
-            "knockback": 0.4,
-            "damage_scale": 0.75,
-            "sweep_base": 0.4,
-            "cooldown_refund": 0.5,
-            "attack_info": {
-              "drag": {
-                "duration": 5,
-                "strength": 1
-              }
-            }
-          }
-        }
-      ]
+      }
     },
     "falling": {
-      "tags": ["pressure","control","crowd"],
+      "tags": ["pressure", "control", "crowd"],
       "type": "animation",
       "animations": [
         {
@@ -160,7 +117,7 @@
       "velocity": [0, -1, 1]
     },
     "sprinting": {
-      "tags": ["engage","defense"],
+      "tags": ["engage", "defense"],
       "type": "animation",
       "duration": 7,
       "easing": "IN_OUT_SINE",
@@ -198,7 +155,7 @@
       }
     },
     "aerial": {
-      "tags": ["control","setup"],
+      "tags": ["control", "setup"],
       "type": "animation",
       "animations": [
         {
@@ -293,7 +250,7 @@
       ]
     },
     "guard_counter": {
-      "tags": ["duel","setup"],
+      "tags": ["duel", "setup"],
       "type": "animation",
       "animations": [
         {
@@ -379,7 +336,7 @@
       ]
     },
     "throw": {
-      "tags": ["damage","punish","finisher"],
+      "tags": ["damage", "punish", "finisher"],
       "type": "throw",
       "attack_info": {
         "crit": false,
@@ -423,7 +380,7 @@
       ]
     },
     "pickup_flourish": {
-      "tags": ["damage","finisher"],
+      "tags": ["damage", "finisher"],
       "type": "animation",
       "cooldown_refund": 1,
       "animations": [
@@ -483,8 +440,7 @@
                       "y": 0,
                       "z": 2
                     }
-                  },
-                  {
+                  }, {
                     "ID": "spawn_entity",
                     "entity": "minecraft:elder_guardian",
                     "position": {
@@ -531,7 +487,7 @@
       ]
     },
     "draw_attack": {
-      "tags": ["control","setup"],
+      "tags": ["control", "setup"],
       "type": "animation",
       "animations": [
         {

@@ -1,6 +1,10 @@
-package jackiecrazy.wardance.items;
+package jackiecrazy.wardance.registries;
 
 import jackiecrazy.wardance.WarDance;
+import jackiecrazy.wardance.items.DummyItem;
+import jackiecrazy.wardance.items.ManualItem;
+import jackiecrazy.wardance.items.ProjectilePropItem;
+import jackiecrazy.wardance.items.ScrollItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;

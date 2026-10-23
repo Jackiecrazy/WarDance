@@ -5,7 +5,7 @@ import jackiecrazy.footwork.utils.TargetingUtils;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.registries.WarEntities;
 import jackiecrazy.wardance.entity.skill.BaseballEntity;
 import jackiecrazy.wardance.entity.skill.GrenadeEntity;
 import jackiecrazy.wardance.skill.Skill;
@@ -45,13 +45,13 @@ public class Throw extends Skill {
                 LivingEntity target = SkillUtils.aimLiving(caster);
                 if (target != null) {
                     boolean stunned = CombatData.getCap(target).isStunned();
-//                    boolean friendly = (TargetingUtils.isAlly(target, caster) && (!(target instanceof Player p) || p.isShiftKeyDown()));
-                    boolean friendly=true;
+                    boolean friendly = (TargetingUtils.isAlly(target, caster) && (!(target instanceof Player p) || p.isShiftKeyDown()));
+//                    boolean friendly=true;
                     if ((stunned || friendly) && cast(caster)) {
                         CombatData.getCap(target).bindHands(40);
                         caster.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BARREL_OPEN, SoundSource.PLAYERS, 0.3f + WarDance.rand.nextFloat() * 0.5f, 0.75f + WarDance.rand.nextFloat() * 0.5f);
                         //auto pickup for friendly throw
-                        ThrownWeaponEntity baseball = createAnchor(caster, false);
+                        ThrownWeaponEntity baseball = createAnchor(caster, friendly);
                         baseball.setOwner(caster);
                         baseball.moveTo(caster.getX(), caster.getY() + caster.getBbHeight() + 1, caster.getZ());
                         if (caster instanceof ServerPlayer p)

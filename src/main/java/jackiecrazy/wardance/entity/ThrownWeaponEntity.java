@@ -4,6 +4,7 @@ import jackiecrazy.footwork.api.CombatDamageSource;
 import jackiecrazy.footwork.capability.action.ActionData;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.ActionSetWrapper;
 import jackiecrazy.footwork.move.action.Action;
 import jackiecrazy.footwork.move.motionframe.MotionFrame;
@@ -46,7 +47,6 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
     protected static final List<Action> NOTHING = new ArrayList<>();
     protected static final EntityDimensions dim = new EntityDimensions(1f, 1f, false);
     public boolean mcDebug = false;
-    boolean attackable = false;
     protected MotionManager FORWARD = new MotionManagers.FixedMM(new MotionFrame(new Vec3(0, 0, 1), Vec3.ZERO, 0), 1);
     protected boolean dormant = false;
     protected double gravity = 0;
@@ -62,6 +62,7 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
     protected List<Action> embedActions = List.of();
     protected EntityDimensions recalc = null;
     protected Vec3 hitVec = Vec3.ZERO;
+    boolean attackable = false;
 
     public ThrownWeaponEntity(EntityType<? extends FlyingItemEntity> type,
                               Level level) {
@@ -183,10 +184,10 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
 
     @Override
     public void tick() {
-        if (getState() == STATE.FOLLOW && getMotionTarget() instanceof LivingEntity e && e.isDeadOrDying()) {
+        if (getState() == FlyingWeaponState.FOLLOW && getMotionTarget() instanceof LivingEntity e && e.isDeadOrDying()) {
             alreadyHit.clear();
             setIntangible(false);
-            setState(STATE.THROW_NATURAL);
+            setState(FlyingWeaponState.THROW_NATURAL);
             setIdlePose(FORWARD);
             dormant = false;
             gravity = -0.04f;
@@ -237,7 +238,7 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
         if (lodge_entity && !alreadyHit.isEmpty()) {
             final Entity lodgedMob = alreadyHit.get(alreadyHit.size() - 1);
             if (lodgedMob != null) {
-                setState(STATE.FOLLOW);
+                setState(FlyingWeaponState.FOLLOW);
                 //setInteractionRange(0);
                 setMotionTarget(lodgedMob);
                 // Mob yaw in radians
@@ -287,7 +288,7 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
             setUniversalOffset(Vec3.ZERO);
             setIdlePose(new MotionManagers.FixedMM(new MotionFrame(new Vec3(0, 1, 0.3), new Vec3(0, 0, 0)), 3));
             getIdlePose().setAngularVelocity(new Vector3f(-10, 0, 0));
-            setState(STATE.FOLLOW);
+            setState(FlyingWeaponState.FOLLOW);
             pierce = 99999;//to prevent getting stuck
         }
         auto_recall--;
@@ -306,13 +307,13 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
         if (bounce <= 0) {
             return false;
         }
-        List<Class<?extends Entity>> ig=List.of(ignore);
+        List<Class<? extends Entity>> ig = List.of(ignore);
         Entity lastHit = alreadyHit.isEmpty() ? null : alreadyHit.get(alreadyHit.size() - 1);
         final List<Entity> candidates = level().getEntities(this, this.getBoundingBox().inflate(8), (a ->
-                (a instanceof LivingEntity||(a instanceof IRicochetPriority ip&&ip.isValidRicochetTarget())) && !GeneralUtils.viewBlocked(this, a, false) && !TargetingUtils.isAlly(this, a)&&!ig.contains(a.getClass())));
+                (a instanceof LivingEntity || (a instanceof IRicochetPriority ip && ip.isValidRicochetTarget())) && !GeneralUtils.viewBlocked(this, a, false) && !TargetingUtils.isAlly(this, a) && !ig.contains(a.getClass())));
         Entity target = candidates.stream().filter(a -> a != lastHit)
                 .min(Comparator.comparingInt(alreadyHit::indexOf)
-                             .thenComparingInt(a-> a instanceof IRicochetPriority?0:1)
+                             .thenComparingInt(a -> a instanceof IRicochetPriority ? 0 : 1)
                              .thenComparingDouble(a -> (pierce > 0 ? -1 : 1) * ((Entity) a).distanceToSqr(this)))//prefer far mobs if there is still pierce, otherwise close mobs
                 .orElse(null);//prioritize targets that have not been hit recently
         if (target != null) {
@@ -329,11 +330,11 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
     }
 
     public boolean canBeCollidedWith() {
-        return intangible();
+        return intangible() && dormant && (getState() != FlyingWeaponState.FOLLOW || getMotionTarget() != getOwner());
     }
 
     public boolean pickup(Player player) {
-        if(isRemoved())return true;
+        if (isRemoved()) return true;
         //if holding nothing, prioritize this slot
         int slot = -1;
         InteractionHand h = InteractionHand.MAIN_HAND;
@@ -345,8 +346,7 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
             if (player.getMainHandItem().isEmpty() && !CombatUtils.inDestructiveSwapSequence()) {
                 slot = player.getInventory().selected;
                 //success=true;
-            }
-            else if (QuiverData.getData(player).sheathe(toInsert, false)) {
+            } else if (QuiverData.getData(player).sheathe(toInsert, false)) {
                 success = true;
                 QuiverData.getData(player).sync(player);
             } else if (player.getOffhandItem().isEmpty() && !CombatUtils.inDestructiveSwapSequence()) {
@@ -362,8 +362,8 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
                 success = player.getInventory().add(slot, toInsert);
                 CombatUtils.allowCombatHotbarPickup = false;
             }
-            if(!success)
-                success=QuiverData.getData(player).tryInsertOverflow(toInsert);
+            if (!success)
+                success = QuiverData.getData(player).tryInsertOverflow(toInsert);
         }
         if (success) {
             this.remove(RemovalReason.UNLOADED_WITH_PLAYER);
@@ -453,7 +453,7 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
 
     @Override
     public EntityDimensions getDimensions(@NotNull Pose p_19975_) {
-        if (hitVec!=null&&intangible()) {
+        if (hitVec != null && intangible()) {
             if (recalc == null) {
                 double minX = 0, maxX = 0, minY = 0, maxY = 0;
                 for (RenderNode rn : getCosmeticItem().nodes()) {
@@ -468,7 +468,7 @@ public class ThrownWeaponEntity extends FlyingWeaponEntity {
                 Vec3 height = new Vec3(0, maxY - minY, 0);
                 Vec3 worldUp = new Vec3(0, 1, 0);
                 Vec3 lookRotated = hitVec.cross(worldUp).cross(hitVec);
-                if(lookRotated.lengthSqr()<=0.01)lookRotated=new Vec3(0,0,1);
+                if (lookRotated.lengthSqr() <= 0.01) lookRotated = new Vec3(0, 0, 1);
                 Vec3 add = MovementUtils.resolveVelocity(lookRotated, width, false).add(MovementUtils.resolveVelocity(lookRotated, height, false));
                 recalc = dim.scale(1 + (float) add.multiply(1, 0, 1).length(), 1 + (float) add.y);
                 this.markHurt();

@@ -143,7 +143,7 @@ dependencies {
     //compileOnly(ctDep)
     //runtimeOnly(fg.deobf(ctDep))
     implementation fg.deobf(ctDep)
-    runtimeOnly fg.deobf("jackiecrazy.attributizer:attributizer-3.1:${mc_version}")
+    implementation fg.deobf("jackiecrazy.attributizer:attributizer-3.2:${mc_version}")
     //implementation fg.deobf("com.mialliance:mialliance-4.5.0:${mc_version}")
     implementation fg.deobf("jackiecrazy.footwork:footwork-${footwork_version}:${mc_version}")
     implementation fg.deobf("jackiecrazy.cloakanddagger:cloakanddagger-${cd_version}:${mc_version}")

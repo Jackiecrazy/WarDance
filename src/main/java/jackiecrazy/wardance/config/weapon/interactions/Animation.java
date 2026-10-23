@@ -10,6 +10,10 @@ import java.util.List;
 
 public class Animation extends WeaponInteractions.WeaponInteraction {
     public static final WeaponInteractions.InteractionGroup CIRCLE = new Animation().setAction(SweepAnimationBuilder.managerFromBasic(10, SweepAttack.SWEEPTYPE.CIRCLE, 3, HitInfo.BREACH, 5)).asGroup();
+    private static final List<MotionFrame> UPSWING = List.of(
+            new MotionFrame(new Vec3(0, -1, 1), new Vec3(0, 0, -0.5), 180),
+            new MotionFrame(new Vec3(0, 0, 1), new Vec3(0, 0, 1.5),180)
+    );
     private static final List<MotionFrame> STAB = List.of(
             new MotionFrame(new Vec3(0, 0, 1), new Vec3(0, 0, -0.5)),
             new MotionFrame(new Vec3(0, 0, 1), new Vec3(0, 0, 1.5)),
@@ -36,6 +40,14 @@ public class Animation extends WeaponInteractions.WeaponInteraction {
             new MotionManagers.DefinitionMM(new MotionGroup(STAB, EasingFunctionEnum.OUT_CUBIC, 3, new FrameEffects().setEffects(FlyingWeaponEffect.WEAPON, FlyingWeaponEffect.TRAIL).setHit(HitInfo.THROWN))),
             new MotionManagers.DefinitionMM(new MotionGroup(STAB, EasingFunctionEnum.OUT_CUBIC, 3, new FrameEffects().setEffects(FlyingWeaponEffect.WEAPON, FlyingWeaponEffect.TRAIL).setHit(HitInfo.THROWN)))
             ).asGroup().addOverride(new WeaponInteractions.InteractionOverride(WeaponInteractions.BREACH_CONDITION, FLURRY_BREACH));
+
+    public static final WeaponInteractions.InteractionGroup UPPERCUT = new Animation().setAction(
+            new MotionManagers.DefinitionMM(new MotionGroup(UPSWING, EasingFunctionEnum.IN_OUT_SINE, 8, new FrameEffects()
+                    .setEffects(FlyingWeaponEffect.WEAPON, FlyingWeaponEffect.TRAIL)
+                    .setHit(new HitInfo(1,1,1,true,false,1.5)
+                                    .withKBDir(new Vec3(0,1,0)).setSpirit_multiplier(1.2).withHitEffects(
+                                            new HitEffects().setStall(20), false, true))))
+            ).asGroup();
 
     public List<MotionManager> getAnimations() {
         return animations;

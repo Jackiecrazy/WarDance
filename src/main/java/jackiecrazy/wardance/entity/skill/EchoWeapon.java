@@ -2,6 +2,7 @@ package jackiecrazy.wardance.entity.skill;
 
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.motionframe.MotionManager;
 import jackiecrazy.wardance.config.weapon.interactions.Animation;
 import jackiecrazy.wardance.entity.FlyingWeaponEntity;
@@ -52,7 +53,7 @@ public class EchoWeapon extends FlyingWeaponEntity {
             return;
         }
         super.tick();
-        if (getState() ==STATE.THROW_TRACK && distanceToSqr(getOwner().getEyePosition())<2)
+        if (getState() == FlyingWeaponState.THROW_TRACK && distanceToSqr(getOwner().getEyePosition())<2)
             remove(RemovalReason.KILLED);
     }
 
@@ -70,7 +71,7 @@ public class EchoWeapon extends FlyingWeaponEntity {
     }
 
     @Override
-    public void setState(STATE s) {
+    public void setState(FlyingWeaponState s) {
         super.setState(s);
         moveset=null;
     }

@@ -5,6 +5,7 @@ import jackiecrazy.footwork.capability.stylish.StylishData;
 import jackiecrazy.footwork.capability.timeslow.TimeSlowData;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.motionframe.*;
 import jackiecrazy.footwork.utils.EasingFunctionEnum;
 import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
@@ -12,13 +13,12 @@ import jackiecrazy.wardance.capability.quiver.QuiverData;
 import jackiecrazy.wardance.config.weapon.interactions.Animation;
 import jackiecrazy.wardance.config.weapon.interactions.SweepAttack;
 import jackiecrazy.wardance.config.weapon.interactions.WeaponInteractions;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.registries.WarEntities;
 import jackiecrazy.wardance.entity.skill.EchoWeapon;
 import jackiecrazy.wardance.event.PlayInteractionEvent;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillData;
 import jackiecrazy.wardance.utils.CombatUtils;
-import jackiecrazy.wardance.utils.ReworkConstants;
 import jackiecrazy.wardance.utils.SweepAnimationBuilder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +28,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
-import org.joml.Vector4d;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -174,8 +173,8 @@ public class IronWaltz extends Skill {
             echo.setMoveset(null, 0);
             echo.recalculateOrientation(echo.getIdlePose().getEndFrame().renderOrientation(), 1);
             TimeSlowData.getCap(echo).alterSpeed(10, 0);
-            echo.setState(FlyingItemEntity.STATE.THROW_TRACK);
-            //fwe.setState(FlyingItemEntity.STATE.THROW_TRACK);
+            echo.setState(FlyingWeaponState.THROW_TRACK);
+            //fwe.setState(FlyingItemEntity.FlyingWeaponState.THROW_TRACK);
         }
         FlyingWeaponData.getCap(caster).dismissWeapons("echo");
     }

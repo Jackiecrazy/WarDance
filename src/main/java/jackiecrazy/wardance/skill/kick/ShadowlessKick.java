@@ -114,7 +114,7 @@ public class ShadowlessKick extends Kick {
             }
             stats.setEffectiveness(mult);
             CombatData.getCap(target).consumePosture(caster, 2 * mult, stats.getArbitraryFloat() >= 7? ICombatCapability.BreachLevel.STUN: ICombatCapability.BreachLevel.NO);
-            target.hurt(new CombatDamageSource(caster).setDamageTyping(FootworkDamageArchetype.PHYSICAL).setProcSkillEffects(true).setSkillUsed(this).setProcNormalEffects(false).setProcAttackEffects(true).setKnockbackPercentage(0.4f), mult);
+            target.hurt(new CombatDamageSource(caster).setDamageTyping(FootworkDamageArchetype.PHYSICAL).setProcSkillEffects(true).setSkillUsed(this).setProcNormalEffects(false).setProcAttackEffects(true).setKnockbackPercentage(0.1f), mult);
             if (target.getLastHurtByMob() == null)
                 target.setLastHurtByMob(caster);
             if (caster instanceof ServerPlayer sp)

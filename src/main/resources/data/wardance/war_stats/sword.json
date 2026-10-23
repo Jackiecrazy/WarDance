@@ -101,7 +101,10 @@
                   "knockback": 2,
                   "knockback_direction": [
                     0, 1, 0
-                  ]
+                  ],
+                  "hit_other": {
+                    "stall": 20
+                  }
                 }
               }
             }, {

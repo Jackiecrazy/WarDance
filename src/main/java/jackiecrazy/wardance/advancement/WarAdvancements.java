@@ -2,11 +2,11 @@ package jackiecrazy.wardance.advancement;
 
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.items.DummyItem;
-import jackiecrazy.wardance.items.WarItems;
+import jackiecrazy.wardance.registries.WarItems;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillCategory;
 import jackiecrazy.wardance.skill.SkillColors;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import jackiecrazy.wardance.skill.styles.SkillStyle;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRewards;

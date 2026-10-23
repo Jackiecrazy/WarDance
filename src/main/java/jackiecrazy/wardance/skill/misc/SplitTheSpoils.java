@@ -3,12 +3,13 @@ package jackiecrazy.wardance.skill.misc;
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.event.StunEvent;
 import jackiecrazy.footwork.utils.EffectUtils;
+import jackiecrazy.footwork.utils.GeneralUtils;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.capability.status.Marks;
 import jackiecrazy.wardance.event.MeleePostureEvent;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillData;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import jackiecrazy.wardance.utils.SkillUtils;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -39,7 +40,7 @@ public class SplitTheSpoils extends Skill {
     public static void morePain(MeleePostureEvent.Pre e) {
         Marks.getCap(e.getEntity()).getActiveMark(WarSkills.SPOILS.get()).ifPresent(a -> {
             //more pain
-            e.setPostureConsumption(e.getPostureConsumption() * (1 + a.getArbitraryFloat() * 0.05f));
+            e.setPostureConsumption(e.getPostureConsumption() * (1 + a.getDuration() * 0.05f));
         });
     }
 
@@ -47,7 +48,7 @@ public class SplitTheSpoils extends Skill {
     public static void morePain(LivingHurtEvent e) {
         Marks.getCap(e.getEntity()).getActiveMark(WarSkills.SPOILS.get()).ifPresent(a -> {
             //more pain
-            e.setAmount(e.getAmount() * (1 + a.getArbitraryFloat() * 0.05f));
+            e.setAmount(e.getAmount() * (1 + a.getDuration() * 0.05f));
         });
     }
 
@@ -74,7 +75,7 @@ public class SplitTheSpoils extends Skill {
         //phat loot
         if (e.getDamageSource() != null && e.getDamageSource().getEntity() instanceof LivingEntity attacker)
             Marks.getCap(attacker).getActiveMark(WarSkills.SPOILS.get()).ifPresent(a -> {
-                e.setLootingLevel(e.getLootingLevel() + (int) (a.getDuration() / 10));
+                e.setLootingLevel(e.getLootingLevel() + GeneralUtils.randomRound(a.getDuration() / 20d));
             });
     }
 
@@ -117,10 +118,10 @@ public class SplitTheSpoils extends Skill {
     @Override
     public void onProc(LivingEntity caster, Event procPoint, STATE state, SkillData pd, LivingEntity target) {
         if (procPoint.getPhase() != EventPriority.LOWEST) return;
-        if (procPoint instanceof StunEvent) {
+        if (procPoint instanceof StunEvent && target!=null) {
             addBounty(caster, target);
         }
-        if (procPoint instanceof LivingDeathEvent lde && lde.getSource().getEntity() == caster) {
+        if (procPoint instanceof LivingDeathEvent lde && target!=null && lde.getSource().getEntity() == caster) {
             addBounty(caster, target);
         }
     }

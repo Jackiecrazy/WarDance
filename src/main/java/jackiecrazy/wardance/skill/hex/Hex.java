@@ -8,6 +8,7 @@ import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.capability.status.Marks;
 import jackiecrazy.wardance.entity.FakeExplosion;
 import jackiecrazy.wardance.event.MeleePostureEvent;
+import jackiecrazy.wardance.registries.WarSkills;
 import jackiecrazy.wardance.skill.*;
 import jackiecrazy.wardance.utils.DamageUtils;
 import jackiecrazy.wardance.utils.MobilityUtils;
@@ -61,11 +62,11 @@ public class Hex extends Skill {
         LivingEntity target = e.getEntity();
         Marks.getCap(target).getActiveMark(WarSkills.CURSE_OF_ECHOES.get()).ifPresent(a -> {
             if (a.getArbitraryFloat() <= 0 && DamageUtils.isMeleeAttack(e.getSource())) {
+                a.setArbitraryFloat(1);
                 target.invulnerableTime = 0;
                 final LivingEntity caster = a.getCaster(target.level());
                 if (caster != null)
                     target.hurt(new CombatDamageSource(caster).setDamageTyping(FootworkDamageArchetype.TRUE).setProxy(target).setProcSkillEffects(true).setSkillUsed(WarSkills.CURSE_OF_ECHOES.get()).bypassArmor().bypassMagic(), e.getAmount() * 0.4f);
-                a.setArbitraryFloat(1);
             }
         });
     }
@@ -254,7 +255,7 @@ public class Hex extends Skill {
             ItemStack milk = new ItemStack(Items.MILK_BUCKET);
             if (target.tickCount % 5 == 0 && target.curePotionEffects(milk)) {
                 float size = 8, damage = 6+sd.getArbitraryFloat()*2;
-                FakeExplosion.explode(target.level(), caster, target.getX(), target.getY() + target.getBbHeight() * 1.1f, target.getZ(), size, new CombatDamageSource(caster).setExplosion().setDamageTyping(FootworkDamageArchetype.MAGICAL).setProxy(null), damage);
+                FakeExplosion.explode(target.level(), caster, target.getX(), target.getY() + target.getBbHeight() * 1.1f, target.getZ(), size, new CombatDamageSource(caster).setExplosion().setDamageTyping(FootworkDamageArchetype.MAGICAL).setSkillUsed(this).setProxy(null), damage);
                 sd.setDuration(1f);
                 sd.setArbitraryFloat(sd.getArbitraryFloat()+1);
                 target.hurtTime = target.hurtDuration = target.invulnerableTime = 0;

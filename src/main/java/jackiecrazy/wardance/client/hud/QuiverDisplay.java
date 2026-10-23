@@ -44,12 +44,11 @@ public class QuiverDisplay implements IGuiOverlay {
         ItemStackHandler prev = inventory;
         d = QuiverData.getData(p);
         inventory = d.getSelectedQuiverInventory();
-        if (inventory != prev)
-            invIndex = 0;
+        if (inventory != prev) invIndex = 0;
         filledSlots.clear();
         for (int i = 0; i < inventory.getSlots(); i++) {
-            if (!inventory.getStackInSlot(i).isEmpty())
-                filledSlots.add(new Tuple<>(i, inventory.getStackInSlot(i)));
+            //if (!inventory.getStackInSlot(i).isEmpty())
+            filledSlots.add(new Tuple<>(i, inventory.getStackInSlot(i)));
         }
         filledSlots.add(new Tuple<>(-1, new ItemStack(Items.BARRIER)));
         c = QuiverData.ORDER[d.getSelectedQuiver()].getColor();
@@ -68,8 +67,7 @@ public class QuiverDisplay implements IGuiOverlay {
                 break;
             }
             invIndex += forcedJump;
-            if (invIndex >= (d.getVisibleSlots(d.getSelectedQuiver())))
-                invIndex = -1;
+            if (invIndex >= (d.getVisibleSlots(d.getSelectedQuiver()))) invIndex = -1;
             if (invIndex < -1) invIndex += (d.getVisibleSlots(d.getSelectedQuiver())) + 2;
             tries--;
         }
@@ -83,12 +81,7 @@ public class QuiverDisplay implements IGuiOverlay {
             pose.scale(scale, scale, 1.0F);
         }
         gfx.renderItem(stack, x - 8, y - 8);          // icon
-        gfx.renderItemDecorations(
-                Minecraft.getInstance().font,
-                stack,
-                x - 8,
-                y - 8
-        );
+        gfx.renderItemDecorations(Minecraft.getInstance().font, stack, x - 8, y - 8);
         pose.popPose();
     }
 
@@ -148,7 +141,7 @@ public class QuiverDisplay implements IGuiOverlay {
         double sliceAngle = 360.0 / size;
 
         // Find closest slot
-        int newIndex = (int) Math.floor((angle+sliceAngle/2) / sliceAngle) % size;
+        int newIndex = (int) Math.floor((angle + sliceAngle / 2) / sliceAngle) % size;
 
         // Map to filledSlots
         Tuple<Integer, ItemStack> selectedTuple = filledSlots.get(newIndex);
@@ -203,17 +196,20 @@ public class QuiverDisplay implements IGuiOverlay {
     @Override
     public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
-        mc.mouseHandler.cursorEntered();
         Player player = mc.player;
-        RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
-        float mouseAngle = (float) getMouseAngle();
         if (player == null || !showQuiver()) {
             prevX = mc.mouseHandler.xpos();//Mth.lerp(0.8, prevX, mc.mouseHandler.xpos());
             prevY = mc.mouseHandler.ypos();
+//            if(prevAngle==mouseAngle)
+//            mc.mouseHandler.grabMouse();
             return;
         }
+        //mc.mouseHandler.cursorEntered();
+        RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
+        float mouseAngle = (float) getMouseAngle();
         if (inventory == null || d == null) return;
         prevAngle = mouseAngle;
+        //mc.mouseHandler.releaseMouse();
         updateSelectionFromMouse(mouseAngle);
         int size = filledSlots.size();
         int max = size;//Mth.clamp(size, 0, 2);
@@ -229,28 +225,26 @@ public class QuiverDisplay implements IGuiOverlay {
                 //distance indicator
                 double xx = mc.mouseHandler.xpos() - prevX;
                 double yy = mc.mouseHandler.ypos() - prevY;
-                float what = Mth.sqrt((float) (xx * xx + yy * yy));
-                float selectorAngle=30;
-                drawSlice(guiGraphics,
-                          width / 2f,
-                          height / 2f,
-                          1f,           // z-level (higher = on top)
+                float distance = Mth.sqrt((float) (xx * xx + yy * yy));
+                float selectorAngle = 30;
+                //indicator
+                final float movedDist = Mth.clamp(distance / 15, 0, 15);
+                final float deadzone = 0;
+                drawSlice(guiGraphics, width / 2f, height / 2f, 1f,           // z-level (higher = on top)
                           0f,           // inner radius
-                          Mth.clamp(what / 15, 0, 15),
-                          (float) (prevAngle - 90-selectorAngle/2),
-                          (float) (prevAngle - 90+selectorAngle/2),
-                          255, 255, 255, 180);
-
-                drawSlice(guiGraphics,
-                          width / 2f,
-                          height / 2f,
-                          1f,           // z-level (higher = on top)
-                          25f,           // inner radius
-                          70f,          // outer radius
-                          angle - 30,
-                          angle + 30,
-                          c.getRed(), c.getGreen(), c.getBlue(), 180);  // nice visible color + some transparency
-                scale = 2;
+                          movedDist, (float) (prevAngle - 90 - selectorAngle / 2), (float) (prevAngle - 90 + selectorAngle / 2), 255, 255, 255, 180);
+                //deadzone
+                if (movedDist < deadzone)
+                    drawSlice(guiGraphics, width / 2f, height / 2f, 1f,           // z-level (higher = on top)
+                              movedDist,           // inner radius
+                              deadzone, (float) (prevAngle - 90 - selectorAngle / 2), (float) (prevAngle - 90 + selectorAngle / 2), 0, 0, 0, 180);
+                if (movedDist > deadzone) {
+                    drawSlice(guiGraphics, width / 2f, height / 2f, 1f,           // z-level (higher = on top)
+                              25f,           // inner radius
+                              70f,          // outer radius
+                              angle - 30, angle + 30, c.getRed(), c.getGreen(), c.getBlue(), 180);  // nice visible color + some transparency
+                    scale = 2;
+                }
             }
             renderItem(guiGraphics, stack, width / 2 + x, height / 2 + y, scale);
             angle += (360f / (size));

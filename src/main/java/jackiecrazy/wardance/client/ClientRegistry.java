@@ -2,7 +2,7 @@ package jackiecrazy.wardance.client;
 
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.items.DummyItem;
-import jackiecrazy.wardance.items.WarItems;
+import jackiecrazy.wardance.registries.WarItems;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;

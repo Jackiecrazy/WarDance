@@ -2,9 +2,18 @@ package jackiecrazy.wardance.skill.bursts;
 
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.capability.stylish.StylishData;
+import jackiecrazy.footwork.client.particle.FootworkParticles;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
 import jackiecrazy.footwork.event.GainAdrenalineEvent;
+import jackiecrazy.footwork.move.motionframe.*;
+import jackiecrazy.footwork.utils.EasingFunctionEnum;
+import jackiecrazy.footwork.utils.ParticleUtils;
+import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
 import jackiecrazy.wardance.capability.skill.CasterData;
+import jackiecrazy.wardance.config.weapon.WeaponStats;
+import jackiecrazy.wardance.config.weapon.interactions.Animation;
 import jackiecrazy.wardance.config.weapon.interactions.SweepAttack;
+import jackiecrazy.wardance.config.weapon.interactions.WeaponInteractions;
 import jackiecrazy.wardance.event.BasicSweepEvent;
 import jackiecrazy.wardance.event.MeleePostureEvent;
 import jackiecrazy.wardance.event.ProjectileDefendEvent;
@@ -13,22 +22,35 @@ import jackiecrazy.wardance.skill.SkillData;
 import jackiecrazy.wardance.skill.SkillTags;
 import jackiecrazy.wardance.utils.CombatUtils;
 import jackiecrazy.wardance.utils.SkillUtils;
+import jackiecrazy.wardance.utils.SweepAnimationBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector4d;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
 import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 
 public class Montante extends Skill {
+    public static final java.util.List<MotionFrame> c = List.of(
+            new MotionFrame(new Vec3(0, 0, -1), new Vec3(0, 0, 1), new Vector4d(0, 0, -1, 90)),
+            new MotionFrame(new Vec3(-1, 0, 0), new Vec3(0, 0, 1), new Vector4d(-1, 0, 0, 90)),
+            new MotionFrame(new Vec3(0, 0, 1), new Vec3(0, 0, 1), new Vector4d(0, 0, 1, 90)),
+            new MotionFrame(new Vec3(1, 0, 0), new Vec3(0, 0, 1), new Vector4d(1, 0, 0, 90)),
+            new MotionFrame(new Vec3(0, 0, 1), new Vec3(0, 0, 1), new Vector4d(0, 0, 1, 90)));
+    private static final MotionManager CIRCLE = new MotionManagers.DefinitionMM(new MotionGroup(c, EasingFunctionEnum.LINEAR, 11,
+                                                                       new FrameEffects()
+                                                                               .setEffects(FlyingWeaponEffect.WEAPON, FlyingWeaponEffect.TRAIL).setTrail_color(Color.GREEN).setHit(new HitInfo(1,1,1,false,false,1)).setRange(5)));
     private static final AttributeModifier bad = new AttributeModifier(UUID.fromString("abe24c38-73e3-4551-9df4-e06e117600c1"), "flurry", -0.5, AttributeModifier.Operation.MULTIPLY_TOTAL);
     private static final ResourceLocation rl = new ResourceLocation("wardance:textures/skill/montante.png");
 
@@ -73,7 +95,11 @@ Flow: cooldown of all attack skills are halved, and any cooled attack skill is a
             //spin to win!
             double reach = caster.getAttributeValue(ForgeMod.ENTITY_REACH.get());
             CombatUtils.setHandCooldown(caster, InteractionHand.MAIN_HAND, 1f, false);
-            CombatUtils.enhancedSweep(caster, null, InteractionHand.MAIN_HAND, SweepAttack.SWEEPTYPE.CIRCLE, reach, reach, 0, null);
+            //CombatUtils.enhancedSweep(caster, null, InteractionHand.MAIN_HAND, SweepAttack.SWEEPTYPE.CIRCLE, reach, reach, 0, null);
+            FlyingWeaponData.getCap(caster).scheduleAction(InteractionHand.MAIN_HAND, CIRCLE, false);
+            Vec3 starting = caster.position().add(caster.getLookAngle().x, 0, caster.getLookAngle().z);
+            double offset = caster.getEyeHeight() / 2;
+            //ParticleUtils.playSweepParticle(FootworkParticles.CIRCLE.get(), caster, starting, 0, 5, Color.WHITE, offset);
             CombatUtils.setHandCooldown(caster, InteractionHand.MAIN_HAND, 0, true);
         }
         return super.equippedTick(caster, stats);
@@ -112,7 +138,6 @@ Flow: cooldown of all attack skills are halved, and any cooled attack skill is a
             CasterData.getCap(caster).removeActiveTag(SkillTags.state);
             //SkillUtils.addAttribute(caster, Attributes.ATTACK_DAMAGE, bad);
             activate(caster, 5 * prev.getEffectiveness());
-            StylishData.getCap(caster).resetAdrenaline();
             CombatUtils.triggerSteveTime(caster, 20);
             return true;
         }

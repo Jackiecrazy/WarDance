@@ -21,13 +21,13 @@
               "attack_info": {
                 "spirit_multiplier": 0,
                 "posture_scale": 0.5,
+                "knockback": 0,
                 "hit_other": {
                   "tags": ["deathDenied"],
+                  "velocity": [0,0,0],
+                  "set_velocity": true,
                   "run_actions": [
                     {
-                      "ID": "pin",
-                      "duration": 10
-                    }, {
                       "ID": "attach_callback",
                       "effect": "wardance:hyakuretsu",
                       "duration": 150,

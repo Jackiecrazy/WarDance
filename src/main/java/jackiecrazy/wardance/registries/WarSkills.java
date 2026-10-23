@@ -1,6 +1,8 @@
-package jackiecrazy.wardance.skill;
+package jackiecrazy.wardance.registries;
 
 import jackiecrazy.wardance.WarDance;
+import jackiecrazy.wardance.skill.Skill;
+import jackiecrazy.wardance.skill.SkillColors;
 import jackiecrazy.wardance.skill.bursts.*;
 import jackiecrazy.wardance.skill.coupdegrace.BiteTheDust;
 import jackiecrazy.wardance.skill.coupdegrace.CoupDeGrace;
@@ -121,7 +123,7 @@ public class WarSkills {
     //public static final RegistryObject<Skill> FOOT_SLAM = SKILLS.register("foot_slam", () -> new ShieldBash.FootSlam().setCategory(SkillColors.gray));
     ///public static final RegistryObject<Skill> FRENZY = SKILLS.register("frenzy", () -> new CoupDeGrace.Frenzy().setCategory(SkillColors.azure));
     public static final RegistryObject<Skill> SALT_THE_WOUND = SKILLS.register("salt_the_wound", () -> new SaltTheWound().setCategory(SkillColors.purple));
-    public static final RegistryObject<Skill> GANGRENE = SKILLS.register("gangrene", () -> new Hex.Gangrene().setCategory(SkillColors.purple));
+    public static final RegistryObject<Skill> GANGRENE = SKILLS.register("gangrene", () -> new Hex.Gangrene().flagConsumer().setCategory(SkillColors.purple));
     public static final RegistryObject<Skill> IRON_CHOP = SKILLS.register("iron_chop", () -> new IronChop().setCategory(SkillColors.gray));
     public static final RegistryObject<Skill> ITCHY_CURSE = SKILLS.register("itchy_curse", () -> new ItchyCurse().setCategory(SkillColors.purple));
     public static final RegistryObject<Skill> LADY_LUCK = SKILLS.register("lady_luck", () -> new LadyLuck().setCategory(SkillColors.gold));

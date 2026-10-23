@@ -11,7 +11,7 @@ import jackiecrazy.footwork.move.motionframe.*;
 import jackiecrazy.footwork.utils.EasingFunctionEnum;
 import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
 import jackiecrazy.wardance.config.weapon.WeaponStats;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.registries.WarEntities;
 import jackiecrazy.wardance.entity.skill.ExcaliburEntity;
 import jackiecrazy.wardance.event.GrappleEvent;
 import jackiecrazy.wardance.event.KickEvent;

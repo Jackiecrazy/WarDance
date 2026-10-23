@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:regeneration",
+    {
+      "id": "alexsmobs:sunbird_blessing",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:tigers_blessing",
+      "required": false
+    },
+    {
+      "id": "artificers_armory:blessing",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:comfort",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:nourishment",
+      "required": false
+    }
+  ]
+}

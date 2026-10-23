@@ -1,8 +1,8 @@
 package jackiecrazy.wardance.move.actions;
 
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.action.Action;
-import jackiecrazy.footwork.move.action.ExplodeAction;
 import jackiecrazy.footwork.move.argument.Argument;
 import jackiecrazy.footwork.move.argument.stack.EquippedItemArgument;
 import jackiecrazy.footwork.move.motionframe.MotionFrame;
@@ -11,7 +11,7 @@ import jackiecrazy.footwork.move.motionframe.MotionManagers;
 import jackiecrazy.footwork.move.utils.ActionContext;
 import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
 import jackiecrazy.wardance.entity.GhostBlockEntity;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.registries.WarEntities;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -37,7 +37,7 @@ public class LoadItemAction extends Action {
             fwe.setIdlePose(pose);
             fwe.setIntangible(true);
             fwe.setUniversalOffset(new Vec3(0, le.getBbHeight(), 0.5));
-            fwe.setState(FlyingItemEntity.STATE.FOLLOW);
+            fwe.setState(FlyingWeaponState.FOLLOW);
             fwe.setImpactActions(on_impact);
             le.level().addFreshEntity(fwe);
             FlyingWeaponData.getCap(le).setHeldBlock(fwe);

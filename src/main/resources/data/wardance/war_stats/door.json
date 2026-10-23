@@ -327,6 +327,7 @@
       "type": "throw",
       "consume_item": false,
       "attackable": true,
+      "offset": [0,0,2.5],
       "flying_pose": {
         "duration": 3,
         "easing": "LINEAR",

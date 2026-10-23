@@ -14,12 +14,12 @@ import jackiecrazy.wardance.capability.quiver.QuiverData;
 import jackiecrazy.wardance.config.weapon.WeaponStats;
 import jackiecrazy.wardance.config.weapon.interactions.Animation;
 import jackiecrazy.wardance.config.weapon.interactions.WeaponInteractions;
-import jackiecrazy.wardance.entity.GrappleEntity;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.entity.GrappleAction;
 import jackiecrazy.wardance.entity.skill.AsuraWeaponEntity;
 import jackiecrazy.wardance.event.ConsumePostureEvent;
 import jackiecrazy.wardance.event.GrappleEvent;
 import jackiecrazy.wardance.event.PlayInteractionEvent;
+import jackiecrazy.wardance.registries.WarEntities;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillData;
 import jackiecrazy.wardance.skill.SkillTags;
@@ -98,7 +98,7 @@ public class Asura extends Skill {
                 return true;
             }
             CombatData.getCap(caster).setSpirit(100);
-            if (caster.getMainHandItem().is(WeaponStats.TWO_HANDED) && caster.getOffhandItem().is(WeaponStats.TWO_HANDED))
+            if (CombatUtils.isUnarmed(caster, InteractionHand.MAIN_HAND) && stats.getArbitraryFloat()==1 && CombatUtils.isUnarmed(caster, InteractionHand.OFF_HAND))
                 completeChallenge(caster);
         }
         return false;
@@ -121,7 +121,7 @@ public class Asura extends Skill {
             }
             if (procPoint instanceof GrappleEvent e && e.getEntity() == caster) {
                 e.getGrapple().setHookStrength(300);
-                e.getGrapple().retract(GrappleEntity.ACTION.YANK);
+                e.getGrapple().retract(GrappleAction.YANK);
             }
             if (procPoint.getPhase() == EventPriority.LOWEST && procPoint instanceof LivingDamageEvent e && e.getEntity() == caster) {
                 e.setAmount(0);
@@ -178,7 +178,9 @@ public class Asura extends Skill {
                 for (int i = 0; i < Math.min(arms.length, allInQuiver.size()); i++)
                     arms[i] = allInQuiver.get(i);
             }
+            boolean cheevo = true;
             for (int i = 0; i < IDLES.length; i++) {
+                if (!WeaponStats.isUnarmed(arms[i], caster)) cheevo = false;
                 AsuraWeaponEntity awe = new AsuraWeaponEntity(WarEntities.ASURA.get(), caster.level());
                 awe.setHeldItem(arms[i]);
                 awe.setCosmeticItem(arms[i]);
@@ -190,6 +192,7 @@ public class Asura extends Skill {
                 caster.level().addFreshEntity(awe);
                 FlyingWeaponData.getCap(caster).addExtraWeapon("asura", awe);
             }
+            prev.setArbitraryFloat(cheevo ? 1 : 0);
         }
         if (to == STATE.COOLING) {
             prev.setState(STATE.INACTIVE);

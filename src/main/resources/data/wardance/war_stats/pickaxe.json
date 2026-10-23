@@ -93,7 +93,7 @@
               "crit": true,
               "crit_damage": 1,
               "posture_scale": 1.5,
-              "hit_other": {}
+              "hit_other": null
             },
             "custom_animation": {
               "duration": 20,
@@ -201,12 +201,8 @@
           "easing": "IN_SINE",
           "frames": [
             {
-              "direction": [
-                0, -1, 1
-              ],
-              "offset": [
-                0, 0, 1
-              ],
+              "direction": [0, -1, 1],
+              "offset": [0, 0, 1],
               "render_rotation": 180,
               "effects": {
                 "attack_info": {
@@ -217,12 +213,8 @@
                 }
               }
             }, {
-              "direction": [
-                0, 1, 1
-              ],
-              "offset": [
-                0, 0, 1
-              ],
+              "direction": [0, 1, 1],
+              "offset": [0, 0, 1],
               "render_rotation": 180
             }
           ]
@@ -241,12 +233,8 @@
           "easing": "IN_OUT_SINE",
           "frames": [
             {
-              "direction": [
-                1, 0, 0.2
-              ],
-              "offset": [
-                0, 0, 1
-              ],
+              "direction": [1, 0, 0.2],
+              "offset": [0, 0, 1],
               "effects": {
                 "attack_info": {
                   "crit": true,
@@ -265,19 +253,11 @@
                 ]
               }
             }, {
-              "direction": [
-                0, 0, 1
-              ],
-              "offset": [
-                0, 0, 1
-              ]
+              "direction": [0, 0, 1],
+              "offset": [0, 0, 1]
             }, {
-              "direction": [
-                -1, 0, 0.2
-              ],
-              "offset": [
-                0, 0, 1
-              ]
+              "direction": [-1, 0, 0.2],
+              "offset": [0, 0, 1]
             }
           ]
         }
@@ -296,9 +276,7 @@
                 "easing": "IN_CUBIC",
                 "frames": [
                   {
-                    "offset": [
-                      0, 0, 2
-                    ],
+                    "offset": [0, 0, 2],
                     "effects": {
                       "attack_info": {
                         "knockback": 0,
@@ -306,12 +284,8 @@
                       }
                     }
                   }, {
-                    "direction": [
-                      0, 0, 1
-                    ],
-                    "offset": [
-                      0, 0, 2
-                    ]
+                    "direction": [0, 0, 1],
+                    "offset": [0, 0, 2]
                   }, null
                 ]
               }, {
@@ -319,12 +293,8 @@
                 "easing": "IN_OUT_SINE",
                 "frames": [
                   {
-                    "direction": [
-                      0, 0, 1
-                    ],
-                    "offset": [
-                      0, 0, 2
-                    ],
+                    "direction": [0, 0, 1],
+                    "offset": [0, 0, 2],
                     "render_rotation": 90,
                     "effects": {
                       "attack_info": {
@@ -342,12 +312,8 @@
                       ]
                     }
                   }, {
-                    "direction": [
-                      0, 0, 0.1
-                    ],
-                    "offset": [
-                      0, 0, 0.2
-                    ],
+                    "direction": [0, 0, 0.1],
+                    "offset": [0, 0, 0.2],
                     "render_rotation": 90
                   }
                 ]
@@ -471,24 +437,14 @@
           "easing": "IN_CUBIC",
           "frames": [
             {
-              "direction": [
-                0, 1, 0
-              ],
-              "offset": [
-                0, 0, 0
-              ],
+              "direction": [0, 1, 0],
+              "offset": [0, 0, 0],
               "effects": {
-                "effects": [
-                  "WEAPON"
-                ]
+                "effects": ["WEAPON"]
               }
             }, {
-              "direction": [
-                0, 1, 0
-              ],
-              "offset": [
-                0, 0, 0.6
-              ]
+              "direction": [0, 1, 0],
+              "offset": [0, 0, 0.6]
             }
           ]
         }
@@ -503,12 +459,8 @@
           "easing": "IN_CUBIC",
           "frames": [
             {
-              "direction": [
-                1, 0, 0.2
-              ],
-              "offset": [
-                0, 0, 1
-              ],
+              "direction": [1, 0, 0.2],
+              "offset": [0, 0, 1],
               "effects": {
                 "attack_info": {
                   "crit": true,
@@ -519,24 +471,15 @@
                 ]
               }
             }, {
-              "direction": [
-                0, 0, 1
-              ],
-              "offset": [
-                0, 0, 1
-              ]
+              "direction": [0, 0, 1],
+              "offset": [0, 0, 1]
             }, {
-              "direction": [
-                -1, 0, 0.2
-              ],
-              "offset": [
-                0, 0, 1
-              ]
+              "direction": [-1, 0, 0.2],
+              "offset": [0, 0, 1]
             }
           ]
         }
       ],
-
       "overrides": [
         {
           "condition": {
@@ -554,12 +497,8 @@
                 "easing": "IN_CUBIC",
                 "frames": [
                   {
-                    "direction": [
-                      1, 0, 0.2
-                    ],
-                    "offset": [
-                      0, 0, 1
-                    ],
+                    "direction": [1, 0, 0.2],
+                    "offset": [0, 0, 1],
                     "effects": {
                       "attack_info": {
                         "crit": true,
@@ -571,19 +510,11 @@
                       "trail_color": [250, 50, 50]
                     }
                   }, {
-                    "direction": [
-                      0, 0, 1
-                    ],
-                    "offset": [
-                      0, 0, 1
-                    ]
+                    "direction": [0, 0, 1],
+                    "offset": [0, 0, 1]
                   }, {
-                    "direction": [
-                      -1, 0, 0.2
-                    ],
-                    "offset": [
-                      0, 0, 1
-                    ]
+                    "direction": [-1, 0, 0.2],
+                    "offset": [0, 0, 1]
                   }
                 ]
               }

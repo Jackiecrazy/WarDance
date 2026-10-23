@@ -2,6 +2,7 @@ package jackiecrazy.wardance.entity.skill;
 
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.ActionSets;
 import jackiecrazy.footwork.move.action.Action;
 import jackiecrazy.footwork.move.motionframe.HitInfo;
@@ -11,7 +12,7 @@ import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.capability.status.Marks;
 import jackiecrazy.wardance.entity.FlyingWeaponEntity;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.registries.WarEntities;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -33,7 +34,7 @@ public class BabylonPortal extends FlyingWeaponEntity {
     public BabylonPortal(EntityType<? extends FlyingItemEntity> type,
                          Level level) {
         super(type, level);
-        setState(STATE.FOLLOW);
+        setState(FlyingWeaponState.FOLLOW);
         setEffect();
         //setEffect();
         setTrailColor(Color.YELLOW);
@@ -77,7 +78,7 @@ public class BabylonPortal extends FlyingWeaponEntity {
         LivingEntity player = getOwner();
         fwe.setOwner(player);
         fwe.moveTo(position());
-        fwe.setState(STATE.THROW_TRACK);
+        fwe.setState(FlyingWeaponState.THROW_TRACK);
         fwe.setMotionTarget(t);
         fwe.setFake(true).setFlourish(false).setEffect(FlyingWeaponEffect.WEAPON);
         fwe.setPierce(9999).setLodgeEntity(false).setInteractionRange(1);

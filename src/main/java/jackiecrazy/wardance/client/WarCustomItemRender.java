@@ -4,7 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.items.DummyItem;
-import jackiecrazy.wardance.items.WarItems;
+import jackiecrazy.wardance.registries.WarItems;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillCategory;
 import net.minecraft.client.Minecraft;

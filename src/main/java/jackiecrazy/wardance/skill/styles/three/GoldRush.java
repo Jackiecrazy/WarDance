@@ -2,11 +2,9 @@ package jackiecrazy.wardance.skill.styles.three;
 
 import jackiecrazy.footwork.event.GainAdrenalineEvent;
 import jackiecrazy.wardance.WarDance;
-import jackiecrazy.wardance.capability.status.Marks;
 import jackiecrazy.wardance.event.MeleePostureEvent;
 import jackiecrazy.wardance.skill.SkillColors;
 import jackiecrazy.wardance.skill.SkillData;
-import jackiecrazy.wardance.skill.WarSkills;
 import jackiecrazy.wardance.skill.styles.ColorRestrictionStyle;
 import jackiecrazy.wardance.utils.SkillUtils;
 import net.minecraft.world.entity.LivingEntity;

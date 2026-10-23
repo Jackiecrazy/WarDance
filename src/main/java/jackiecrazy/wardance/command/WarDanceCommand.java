@@ -15,10 +15,10 @@ import jackiecrazy.wardance.capability.permission.PermissionData;
 import jackiecrazy.wardance.capability.skill.CasterData;
 import jackiecrazy.wardance.config.SkillConfig;
 import jackiecrazy.wardance.items.ManualItem;
-import jackiecrazy.wardance.items.WarItems;
+import jackiecrazy.wardance.registries.WarItems;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillCategory;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -30,8 +30,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.RegistryObject;
-
-import java.util.List;
 
 public class WarDanceCommand {
 

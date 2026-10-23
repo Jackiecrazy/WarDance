@@ -82,7 +82,7 @@ public class ThrowPacket {
 //                    fwe.setOwner(player);
 //                    fwe.setPosRaw(player.getX(), player.getEyeY(), player.getZ());
 //                    fwe.setInteractionRange(1);
-//                    fwe.setState(FlyingItemEntity.STATE.THROW_NATURAL);
+//                    fwe.setState(FlyingItemEntity.FlyingWeaponState.THROW_NATURAL);
 //                    fwe.yeet(packet.destination, 2);
 //                    level.addFreshEntity(fwe);
 //                    if (packet.next >= 0) {

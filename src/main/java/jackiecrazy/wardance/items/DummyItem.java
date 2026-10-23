@@ -1,9 +1,10 @@
 package jackiecrazy.wardance.items;
 
 import jackiecrazy.wardance.client.WarCustomItemRender;
+import jackiecrazy.wardance.registries.WarItems;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillCategory;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.NonNullList;

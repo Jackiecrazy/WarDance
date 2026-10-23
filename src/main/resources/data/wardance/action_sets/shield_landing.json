@@ -1,0 +1,126 @@
+{
+  "ID": "modify_velocity",
+  "max_time": 40,
+  "direction": {
+    "ID": "vector",
+    "_comment": "just here so it doesn't throw an error."
+  },
+  "on_launch": [
+    {
+      "ID": "store_number",
+      "into": "shield_fall_power",
+      "value": 4
+    }
+  ],
+  "tick": [
+    {
+      "ID": "store_number",
+      "repeatable": true,
+      "condition": {
+        "ID": "time_window",
+        "every": "5"
+      },
+      "into": "shield_fall_power",
+      "value": {
+        "ID": "min",
+        "first": {
+          "ID": "add",
+          "first": {
+            "ID": "get_number",
+            "from": "shield_fall_power"
+          },
+          "second": 1
+        },
+        "second": 10
+      }
+    }
+  ],
+  "on_land": [
+    {
+      "ID": "pin",
+      "duration": 30,
+      "recipient": "caster"
+    }, {
+      "ID": "play_particle",
+      "particle": "minecraft:block",
+      "particle_parameters": "stone",
+      "position": {
+        "ID": "foot_position",
+        "reference_point": "target",
+        "delta": {
+          "ID": "vector",
+          "x": {
+            "ID": "get_number",
+            "from": "shield_fall_power"
+          },
+          "y": 0,
+          "z": {
+            "ID": "get_number",
+            "from": "shield_fall_power"
+          }
+        },
+        "quantity": 100
+      }
+    }, {
+      "ID": "project_hitbox",
+      "max_time": 1,
+      "selector": {
+        "ID": "selector",
+        "filter": {
+          "ID": "condition",
+          "condition": {
+            "ID": "!allied_to"
+          }
+        },
+        "position": {
+          "ID": "foot_position",
+          "reference_point": "target"
+        },
+        "range": {
+          "ID": "get_number",
+          "from": "shield_fall_power"
+        }
+      },
+      "actions": [
+        {
+          "ID": "add_effect",
+          "effect": "footwork:unsteady",
+          "potency": 0,
+          "duration": 100,
+          "repeatable": true,
+          "visible": false
+        }
+      ]
+    }, {
+      "ID": "project_hitbox",
+      "max_time": 1,
+      "selector": {
+        "ID": "selector",
+        "filter": {
+          "ID": "condition",
+          "condition": {
+            "ID": "allied_to"
+          }
+        },
+        "position": {
+          "ID": "foot_position",
+          "reference_point": "target"
+        },
+        "range": {
+          "ID": "get_number",
+          "from": "shield_fall_power"
+        }
+      },
+      "actions": [
+        {
+          "ID": "add_effect",
+          "effect": "footwork:fortification",
+          "potency": 1,
+          "duration": 100,
+          "repeatable": true,
+          "visible": false
+        }
+      ]
+    }
+  ]
+}

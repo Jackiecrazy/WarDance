@@ -1,5 +1,5 @@
 {
-  "parent": "wardance:apathy",
+  "parent": "wardance:trample",
   "criteria": {
     "skill": {
       "conditions": {

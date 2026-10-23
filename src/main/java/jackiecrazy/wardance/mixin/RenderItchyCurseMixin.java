@@ -1,7 +1,7 @@
 package jackiecrazy.wardance.mixin;
 
 import jackiecrazy.wardance.capability.status.Marks;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;

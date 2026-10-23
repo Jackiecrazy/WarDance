@@ -13,44 +13,41 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class UpdateAirPacket {
+public class UpdateAerialStallPacket {
     int e, time;
-    double spd;
 
-    public UpdateAirPacket(int ent, double c, int ticks) {
+    public UpdateAerialStallPacket(int ent, int ticks) {
         e = ent;
-        spd = c;
         time = ticks;
     }
 
-    public static class Encoder implements BiConsumer<UpdateAirPacket, FriendlyByteBuf> {
+    public static class Encoder implements BiConsumer<UpdateAerialStallPacket, FriendlyByteBuf> {
 
         @Override
-        public void accept(UpdateAirPacket updateClientResourcePacket, FriendlyByteBuf packetBuffer) {
+        public void accept(UpdateAerialStallPacket updateClientResourcePacket, FriendlyByteBuf packetBuffer) {
             packetBuffer.writeInt(updateClientResourcePacket.e);
-            packetBuffer.writeDouble(updateClientResourcePacket.spd);
             packetBuffer.writeInt(updateClientResourcePacket.time);
         }
     }
 
-    public static class Decoder implements Function<FriendlyByteBuf, UpdateAirPacket> {
+    public static class Decoder implements Function<FriendlyByteBuf, UpdateAerialStallPacket> {
 
         @Override
-        public UpdateAirPacket apply(FriendlyByteBuf packetBuffer) {
-            return new UpdateAirPacket(packetBuffer.readInt(), packetBuffer.readDouble(), packetBuffer.readInt());
+        public UpdateAerialStallPacket apply(FriendlyByteBuf packetBuffer) {
+            return new UpdateAerialStallPacket(packetBuffer.readInt(),  packetBuffer.readInt());
         }
     }
 
-    public static class Handler implements BiConsumer<UpdateAirPacket, Supplier<NetworkEvent.Context>> {
+    public static class Handler implements BiConsumer<UpdateAerialStallPacket, Supplier<NetworkEvent.Context>> {
 
         @Override
-        public void accept(UpdateAirPacket pkt, Supplier<NetworkEvent.Context> contextSupplier) {
+        public void accept(UpdateAerialStallPacket pkt, Supplier<NetworkEvent.Context> contextSupplier) {
             contextSupplier.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
                 ClientLevel world = Minecraft.getInstance().level;
                 if (world != null) {
                     Entity entity = world.getEntity(pkt.e);
                     if (entity != null) {
-                        AerialModeData.getCap(entity).alterGravity(pkt.time, pkt.spd);
+                        AerialModeData.getCap(entity).setStallFrames(pkt.time);
                     }
                 }
             }));

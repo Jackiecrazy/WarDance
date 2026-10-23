@@ -415,8 +415,9 @@ public class CombatUtils {
             group = WeaponStats.getSweepInfo(stack, e, pre.getMoveState(), false, h);
         PlayInteractionEvent.Interaction interaction = new PlayInteractionEvent.Interaction(e, h, stack, pre.getMoveState(), group);
         MinecraftForge.EVENT_BUS.post(interaction);
-        if (interaction.getOriginalState() == WeaponStats.AttackState.AERIAL)
+        if (interaction.getOriginalState() == WeaponStats.AttackState.AERIAL) {
             AerialModeData.getCap(e).setAerialMode(true);
+        }
         if (interaction.getOriginalState() == WeaponStats.AttackState.FALLING)
             AerialModeData.getCap(e).setAerialMode(false);
         //reset the attack type of the entity so it is properly passed to the flying weapon
@@ -434,9 +435,10 @@ public class CombatUtils {
         if (CombatUtils.getCooledAttackStrength(e, h, 1f) < group.getMinimumCooldown())
             return false;
         //prevent fist drift when out of combat mode
-        if (StylishData.getCap(e).isCombatMode())
+        if (StylishData.getCap(e).isCombatMode()) {
             MovementUtils.applyVelocity(group.getVelocity(), e, group.isSetVelocity());
-        group.on_swing().runEffects(e, e, h, stack);
+            group.on_swing().runEffects(e, e, h, stack);
+        }
         for (WeaponInteractions.WeaponInteraction info : group.getInteractions()) {
             //WeaponStats.info_override = info.getHitInfo();
             //CombatUtils.applyFrames(e, FlyingWeaponData.getCap(e).getWeapon(h), info.getHitInfo());
@@ -467,14 +469,16 @@ public class CombatUtils {
             }
             if (info instanceof Animation anim) {
                 SweepAnimationBuilder.flip *= -1;
-                Vec3 localDrift = MovementUtils.resolveVelocity(e.getLookAngle(), anim.getDrift());
-                Vec3 randomDrift = new Vec3((WarDance.rand.nextFloat() * 2 - 1) * localDrift.x, (WarDance.rand.nextFloat() * 2 - 1) * localDrift.y, (WarDance.rand.nextFloat() * 2 - 1) * localDrift.z);
-                FlyingWeaponData.getCap(e).getWeapon(h).ifPresent(fwe -> fwe.setAttackType(getAttackState(e)).setUniversalOffset(h == InteractionHand.MAIN_HAND ? group.right_hand_offset().add(randomDrift) : group.left_hand_offset().add(randomDrift)));
                 boolean overwrite = true;
                 for (MotionManager mm : anim.getAnimations()) {
                     FlyingWeaponData.getCap(e).scheduleAction(h, SweepAnimationBuilder.flip > 0 && !group.noFlip() ? mm.flipFrames() : mm, overwrite);
                     overwrite = false;
                 }
+                //FIX: moving this after the animation schedule preserves random drift and universal offset when a flying weapon is destroyed and recreated to play another animation.
+                Vec3 localDrift = MovementUtils.resolveVelocity(e.getLookAngle(), anim.getDrift());
+                Vec3 randomDrift = new Vec3((WarDance.rand.nextFloat() * 2 - 1) * localDrift.x, (WarDance.rand.nextFloat() * 2 - 1) * localDrift.y, (WarDance.rand.nextFloat() * 2 - 1) * localDrift.z);
+                FlyingWeaponData.getCap(e).getWeapon(h).ifPresent(fwe -> fwe.setAttackType(getAttackState(e)).setUniversalOffset(h == InteractionHand.MAIN_HAND ? group.right_hand_offset().add(randomDrift) : group.left_hand_offset().add(randomDrift)));
+
             }
             if (info instanceof Throw t) {
                 final IFlyingWeapon cap = FlyingWeaponData.getCap(e);
@@ -631,6 +635,7 @@ public class CombatUtils {
                 starting = e.position().add(look.x, 0, look.z);
                 particle = FootworkParticles.CIRCLE.get();
                 offset = e.getEyeHeight() / 2;
+                //ParticleUtils.playSweepParticle(particle, e, starting, 0, radius, sre.getColor(), offset);
             }
             case CONE -> {
                 radius = Math.tan(GeneralUtils.rad((float) radius / 2)) * reach;

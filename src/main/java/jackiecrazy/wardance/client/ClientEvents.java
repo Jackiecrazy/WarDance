@@ -23,7 +23,7 @@ import jackiecrazy.wardance.config.weapon.WeaponStats;
 import jackiecrazy.wardance.config.weapon.interactions.Use;
 import jackiecrazy.wardance.config.weapon.interactions.WeaponInteractions;
 import jackiecrazy.wardance.entity.GhostBlockEntity;
-import jackiecrazy.wardance.entity.GrappleEntity;
+import jackiecrazy.wardance.entity.GrappleAction;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
 import jackiecrazy.wardance.handlers.TwoHandingHandler;
 import jackiecrazy.wardance.networking.CombatChannel;
@@ -251,8 +251,8 @@ public class ClientEvents {
 //                            AerialModeData.getCap(mc.player).setState(IAerialMode.WallState.NONE);
 //                        }
                         if (mc.options.keyJump.isDown() && mc.options.keyJump.consumeClick()) {
-                            CombatChannel.INSTANCE.sendToServer(new UnhookPacket(GrappleEntity.ACTION.JUMP));
-                            FlyingWeaponData.getCap(p).getGrapple().retract(GrappleEntity.ACTION.JUMP);
+                            CombatChannel.INSTANCE.sendToServer(new UnhookPacket(GrappleAction.JUMP));
+                            FlyingWeaponData.getCap(p).getGrapple().retract(GrappleAction.JUMP);
                             AerialModeData.getCap(p).setState(IAerialMode.WallState.NONE);
                             ClientAerialHandler.resetMultiJumps(p);
                         }

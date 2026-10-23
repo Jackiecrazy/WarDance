@@ -1,5 +1,6 @@
-package jackiecrazy.wardance;
+package jackiecrazy.wardance.registries;
 
+import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.capability.quiver.QuiverMenu;
 import jackiecrazy.wardance.client.screen.ponder.StudyTheBlade;
 import net.minecraft.world.inventory.MenuType;

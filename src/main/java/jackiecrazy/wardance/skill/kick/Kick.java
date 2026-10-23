@@ -95,11 +95,10 @@ public class Kick extends Skill {
             caster.setDeltaMovement(caster.getDeltaMovement().add(noY.x, 0.4, noY.z));
             caster.hurtMarked = true;
             final ICombatCapability cap = CombatData.getCap(caster);
-            if (caster.getY() > 320 && target instanceof Phantom)
+            if (target instanceof Phantom)
                 completeChallenge(caster);
             StylishData.getCap(caster).addCombo(0.1f, getRegistryName().toString());
             cap.addPosture(0.3f * sd.getEffectiveness() * (cap.getPosture() / cap.getMaxPosture()));
-            AerialModeData.getCap(caster).alterGravity(50, 0.3);
             AerialModeData.getCap(caster).setAerialMode(50);
         }
     }

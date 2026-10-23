@@ -9,46 +9,163 @@
     "pickup": "",
     "draw": ""
   },
-  "footwork:animation_tester": {
+  "minecraft:blaze_rod": {
     "attack": 10,
     "defend": 0.3,
-    "sprinting": {
-      "type": "animation",
-      "animations": [
+    "standing"    : {
+      "type"             : "animation",
+      "left_hand_offset" : [0, 0.5, 0],
+      "right_hand_offset": [0, 0.5, 0],
+      "minimum_cooldown" : 0.75,
+      "cooldown_refund"  : 1,
+      "swing_hand"       : true,
+      "no_flip"          : true,
+      "on_swing"         : {"sound": "minecraft:entity.iron_golem.attack"},
+      "animations"       : [
         {
           "duration": 10,
-          "easing": "IN_CUBIC",
-          "frames": [
+          "easing"  : "IN_OUT_SINE",
+          "frames"  : [
             {
-              "direction": [
-                0.4, -1, 0
-              ],
-              "offset": [
-                0, 0, 0.6
-              ],
-              "effects": {
-                "attack_info": {
-                  "hit_self": {
-                    "velocity": [
-                      0, 1, 0
+              "direction"      : [0, 0, 1],
+              "offset"         : [-1, -0.1, 0.0],
+              "render_rotation": [0, 0, 1, 0],
+              "effects"        : {
+                "effects"      : ["WEAPON", "AFTERIMAGE"],
+                "display_stack": [ {"stack": "minecraft:air"} ],
+                "range"        : -1,
+                "velocity"     : [0, 0, 1.0],
+                "set_velocity" : false,
+                "guard_frames" : 10,
+                "attack_info"  : {
+                  "knockback"        : 1.0,
+                  "damage_scale"     : 0.1,
+                  "posture_scale"    : 1.5,
+                  "crit"             : true,
+                  "crit_damage"      : 1.5,
+                  "spirit_multiplier": 1.5,
+                  "hit_self"         : {
+                    "tag"        : ["oncePerSweep"],
+                    "run_actions": [
+                      {
+                        "ID"         : "wardance:play_interaction",
+                        "interaction": {
+                          "interactions": [
+                            {
+                              "type"             : "animation",
+                              "left_hand_offset" : [0, 0.5, 0],
+                              "right_hand_offset": [0, 0.5, 0],
+                              "cooldown_refund"  : 1,
+                              "swing_hand"       : false,
+                              "no_flip"          : true,
+                              "animations"       : [
+                                {
+                                  "duration": 40,
+                                  "easing"  : "IN_OUT_SINE",
+                                  "frames"  : [
+                                    {
+                                      "direction"      : [0, 0, 1],
+                                      "offset"         : [-0.5, -0.1, 1.5],
+                                      "render_rotation": [0, 0, 1, 0],
+                                      "effects"        : {
+                                        "effects"      : [
+                                          "WEAPON",
+                                          "AFTERIMAGE"
+                                        ],
+                                        "display_stack": [
+                                          {"stack": "minecraft:air"}
+                                        ],
+                                        "range"        : -1,
+                                        "velocity"     : [0, 0, 0],
+                                        "set_velocity" : false,
+                                        "attack_info"  : {
+                                          "knockback"        : 0,
+                                          "damage_scale"     : 0.05,
+                                          "posture_scale"    : 0,
+                                          "crit"             : true,
+                                          "crit_damage"      : 0,
+                                          "spirit_multiplier": 0,
+                                          "drag"             : {
+                                            "duration": 40,
+                                            "strength": 10
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type"             : "animation",
+                              "left_hand_offset" : [0, 0.5, 0],
+                              "right_hand_offset": [0, 0.5, 0],
+                              "cooldown_refund"  : 1,
+                              "swing_hand"       : false,
+                              "no_flip"          : true,
+                              "animations"       : [
+                                {
+                                  "duration": 15,
+                                  "easing"  : "OUT_CUBIC",
+                                  "frames"  : [
+                                    {
+                                      "direction"      : [0, 0, 1],
+                                      "offset"         : [0.9, -0.5, 1.0],
+                                      "render_rotation": [0, -1, 0, 0],
+                                      "effects"        : {
+                                        "effects"     : ["WEAPON"],
+                                        "range"       : -1,
+                                        "velocity"    : [0, 0, 0],
+                                        "set_velocity": false,
+                                        "attack_info" : {
+                                          "knockback"        : 0,
+                                          "damage_scale"     : 0,
+                                          "posture_scale"    : 0,
+                                          "crit"             : true,
+                                          "crit_damage"      : 0,
+                                          "spirit_multiplier": 0
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "direction"      : [0,   0,   1     ],
+                                      "offset"         : [0.5, 0.2, 0.9   ],
+                                      "render_rotation": [0,   0,   1,   0]
+                                    },
+                                    {
+                                      "direction"      : [0, 0, 1],
+                                      "offset"         : [0.6, 0.0, 0.6],
+                                      "render_rotation": [0, 1, 0, 0],
+                                      "effects"        : {
+                                        "sound": "minecraft:block.enchantment_table.use"
+                                      }
+                                    },
+                                    {
+                                      "direction"      : [0, 0, 1],
+                                      "offset"         : [0.8, -0.1, 1.0],
+                                      "render_rotation": [0.6, -0.4, -1, 150]
+                                    },
+                                    {
+                                      "direction"      : [0, 0, 1],
+                                      "offset"         : [0.8, -0.2, 0.8],
+                                      "render_rotation": [0.6, -0.4, -1, 150]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
                     ]
                   }
-                },
-                "display_stack": {
-                  "ID": "itemstack",
-                  "item": "minecraft:arrow"
-                },
-                "effects": [
-                  "WEAPON", "AFTERIMAGE"
-                ]
+                }
               }
-            }, {
-              "direction": [
-                0, -1, 0
-              ],
-              "offset": [
-                0, 0, 1.2
-              ]
+            },
+            {
+              "direction"      : [ 0,    0,   1     ],
+              "offset"         : [-0.5, -0.1, 1.5   ],
+              "render_rotation": [ 0,    0,   1,   0]
             }
           ]
         }
@@ -99,7 +216,7 @@
         }
       ]
     },
-    "standing": {
+    "sprinting": {
       "inherit_from": "#scythe-standing"
     },
     "aerial": {

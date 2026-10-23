@@ -134,6 +134,11 @@ public class WeaponInteractions {
             return no_flip;
         }
 
+        public InteractionGroup setNoFlip(boolean no_flip) {
+            this.no_flip = no_flip;
+            return this;
+        }
+
         public void write(FriendlyByteBuf f) {
             f.writeVector3f(velocity.toVector3f());
             f.writeBoolean(set_velocity);

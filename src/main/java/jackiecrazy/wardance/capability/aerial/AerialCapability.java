@@ -2,14 +2,14 @@ package jackiecrazy.wardance.capability.aerial;
 
 import jackiecrazy.wardance.api.WarAttributes;
 import jackiecrazy.wardance.networking.CombatChannel;
-import jackiecrazy.wardance.networking.sync.UpdateAirPacket;
+import jackiecrazy.wardance.networking.sync.UpdateAerialGravityPacket;
+import jackiecrazy.wardance.networking.sync.UpdateAerialStallPacket;
 import jackiecrazy.wardance.utils.SkillUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.network.PacketDistributor;
 
@@ -25,6 +25,7 @@ public class AerialCapability implements IAerialMode {
     WeakReference<Entity> bind;
     private double speed = 1;
     private int longest;
+    private int stall;
     private int off;
     private WallState state = WallState.NONE;
     private Direction direction = Direction.DOWN;
@@ -39,7 +40,7 @@ public class AerialCapability implements IAerialMode {
 
     private void recalculateSpeed() {
         double spd = 1;
-        longest = 0;
+        longest = aerial;
         for (Tuple<Integer, Double> entry : modify) {
             if (entry.getB() < spd) spd = entry.getB();
             if (entry.getA() > longest) longest = entry.getA();
@@ -48,14 +49,14 @@ public class AerialCapability implements IAerialMode {
             final Entity bound = bind.get();
 
             if (bound instanceof LivingEntity p) {
-                if(isAerialMode())spd*=0.7*p.getAttributeValue(WarAttributes.AIR_GRAVITY.get());
-                if(spd==speed)return;
+                if (isAerialMode()) spd *= 0.7 * p.getAttributeValue(WarAttributes.AIR_GRAVITY.get());
+                if (spd == speed) return;
                 //fixme the server is not aware of the player's wall state so updating attribute causes them to rapidly start sliding down
                 p.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).removeModifier(GRAVITY);
                 p.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).addTransientModifier(new AttributeModifier(GRAVITY, "time slow", spd - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
             }
             if (!bound.level().isClientSide)
-                CombatChannel.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> bound), new UpdateAirPacket(bound.getId(), spd, longest));
+                CombatChannel.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> bound), new UpdateAerialGravityPacket(bound.getId(), spd, longest));
         }
         speed = spd;
 
@@ -69,7 +70,8 @@ public class AerialCapability implements IAerialMode {
     @Override
     public void setAerialMode(int ticks) {
         //todo save
-        aerial=ticks;
+        aerial = ticks;
+        if (ticks > 0) bind.get().setOnGround(false);
         //SkillUtils.removeAttribute(p, ForgeMod.ENTITY_GRAVITY.get(), GRAVITY1);
 //        if (bind != null && bind.get() instanceof Player p) {
 //            if (toggle)
@@ -77,6 +79,16 @@ public class AerialCapability implements IAerialMode {
 //            else SkillUtils.removeAttribute(p, ForgeMod.ENTITY_GRAVITY.get(), GRAVITY1);
 //        }
         recalculateSpeed();
+    }
+
+    @Override
+    public void setStallFrames(int ticks) {
+        stall = ticks;
+        if (bind != null) {
+            final Entity bound = bind.get();
+            if (!bound.level().isClientSide)
+                CombatChannel.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> bound), new UpdateAerialStallPacket(bound.getId(), stall));
+        }
     }
 
     @Override
@@ -94,13 +106,15 @@ public class AerialCapability implements IAerialMode {
         }
         longest--;
         off--;
+        stall--;
         int prev = aerial;
         aerial--;
         if (prev >= 0 && aerial < 0) setAerialMode(false);
-        if (bind != null) {
+        if (bind != null && bind.get() != null) {
             final Entity bound = bind.get();
-
-            if (bound != null&&isAerialMode() && bound.onGround()) {
+            if (bound != null && bound.getDeltaMovement().y < 0 && stall > 0)
+                bound.setDeltaMovement(bound.getDeltaMovement().multiply(1, 0, 1));
+            if (bound != null && isAerialMode() && bound.onGround()) {
                 setAerialMode(false);
             }
         }

@@ -3,16 +3,17 @@ package jackiecrazy.wardance.entity.skill;
 import jackiecrazy.footwork.api.CombatDamageSource;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.motionframe.HitInfo;
 import jackiecrazy.footwork.utils.TargetingUtils;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.capability.status.Marks;
 import jackiecrazy.wardance.config.MobSpecs;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
-import jackiecrazy.wardance.items.WarItems;
+import jackiecrazy.wardance.registries.WarItems;
 import jackiecrazy.wardance.skill.Skill;
 import jackiecrazy.wardance.skill.SkillData;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -40,7 +41,7 @@ public class WindBladeEntity extends ThrownWeaponEntity {
                            Level level) {
         super(type, level);
         setPierce(9999);
-        setState(STATE.THROW_TRACK);
+        setState(FlyingWeaponState.THROW_TRACK);
         setFlourish(false);
         setFake(true);
         setGravity(0);

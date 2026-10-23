@@ -15,10 +15,10 @@ import jackiecrazy.wardance.config.weapon.WeaponStats;
 import jackiecrazy.wardance.entity.FlyingWeaponEntity;
 import jackiecrazy.wardance.entity.GrappleEntity;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
-import jackiecrazy.wardance.entity.WarEntities;
 import jackiecrazy.wardance.event.GrappleEvent;
 import jackiecrazy.wardance.networking.CombatChannel;
 import jackiecrazy.wardance.networking.sync.UpdateFlyingWeaponPacket;
+import jackiecrazy.wardance.registries.WarEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -50,7 +50,7 @@ public class FlyingWeaponCapability implements IFlyingWeapon {
             new MotionManagers.FixedMM(new MotionFrame(new Vec3(0, -1, 1), Vec3.ZERO, new Vector4d(0, 1, 0, 90)), 5),
             new MotionManagers.FixedMM(new MotionFrame(new Vec3(0, -1, 1), Vec3.ZERO, new Vector4d(0, 1, 0, -90)), 5)
     };
-    
+
     private static final Vec3[] idleOffset = {
             new Vec3(0.5, 0, 0.5), new Vec3(-0.5, 0, 0.5)
     };
@@ -60,7 +60,7 @@ public class FlyingWeaponCapability implements IFlyingWeapon {
     Player player;
     FlyingWeaponEntity main, off;
     ThrownWeaponEntity held;
-    HashMap<String, List<FlyingItemEntity>> extras=new HashMap<>();
+    HashMap<String, List<FlyingItemEntity>> extras = new HashMap<>();
     GrappleEntity grapple;
     boolean mainSwap, offSwap;
     private FlyingWeaponEffect[] mainFX, offFX;
@@ -125,7 +125,7 @@ public class FlyingWeaponCapability implements IFlyingWeapon {
             grapple.setDeltaMovement(to.subtract(grapple.position()).normalize().scale(3));
             GrappleEvent ge = new GrappleEvent(player, grapple);
             MinecraftForge.EVENT_BUS.post(ge);
-            if(ge.isCanceled())return;
+            if (ge.isCanceled()) return;
             this.grapple = grapple;
             player.level().addFreshEntity(grapple);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.8f + WarDance.rand.nextFloat() * 0.5f, 0.75f + WarDance.rand.nextFloat() * 0.5f);
@@ -253,11 +253,13 @@ public class FlyingWeaponCapability implements IFlyingWeapon {
                     //if the player is blocking, change position
                     else if (player.isDiscrete()) {
                         //fwe.setIdlePose(blockingFrame[isMain ? 0 : 1]);
-                        fwe.setUniversalOffset(blockOffset[isMain ? 0 : 1]);
+                        if (!fwe.getUniversalOffset().equals(blockOffset[isMain ? 0 : 1]))
+                            fwe.setUniversalOffset(blockOffset[isMain ? 0 : 1]);
                     } else {
                         //fwe.setEffect();
                         //fwe.setIdlePose(idleFrame[isMain ? 0 : 1]);
-                        fwe.setUniversalOffset(idleOffset[isMain ? 0 : 1]);
+                        if (!fwe.getUniversalOffset().equals(idleOffset[isMain ? 0 : 1]))
+                            fwe.setUniversalOffset(idleOffset[isMain ? 0 : 1]);
                     }
                 }
             }
@@ -319,7 +321,7 @@ public class FlyingWeaponCapability implements IFlyingWeapon {
         //WarDance.LOGGER.debug("weapon is at " + fwe.position());
         fwe.moveTo(wtfPos.add(look));
         //WarDance.LOGGER.debug("weapon should now be at " + fwe.position());
-        //fwe.setState(FlyingItemEntity.STATE.THROW_NATURAL);
+        //fwe.setState(FlyingItemEntity.FlyingWeaponState.THROW_NATURAL);
 
         //fwe.yeet(pos, strength);
         fwe.setInteractionRange(1f);

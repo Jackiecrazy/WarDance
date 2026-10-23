@@ -27,7 +27,7 @@ public class EarthenSweep extends FiveElementFist {
     private static final List<MotionFrame> SWEEP = List.of(
             new MotionFrame(new Vec3(1.0F, 0.0F, 0.3F),
                             new Vec3(0.0F, 0.0F, 1.0F))
-                    .setEffects(new FrameEffects().setEffects(FlyingWeaponEffect.WEAPON).setHit(new HitInfo(0, 1, 2, false, false, 1))),
+                    .setEffects(new FrameEffects().setEffects(FlyingWeaponEffect.WEAPON).setHit(new HitInfo(0, 1.5, 1, false, false, 1))),
             new MotionFrame(new Vec3(0.0F, 0.0F, 1.0),
                             new Vec3(0.0F, 0.0F, 1.0F))
                     .setEffects(new FrameEffects().setEffects(FlyingWeaponEffect.WEAPON)),

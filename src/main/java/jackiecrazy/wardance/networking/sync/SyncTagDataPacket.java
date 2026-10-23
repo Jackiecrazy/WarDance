@@ -37,7 +37,8 @@ public class SyncTagDataPacket {
 
         @Override
         public SyncTagDataPacket apply(FriendlyByteBuf packetBuffer) {
-            return new SyncTagDataPacket(packetBuffer.readMap(ritem, rinfo));
+            final Map<TagKey<Item>, WeaponStats.WeaponInfo> m = packetBuffer.readMap(ritem, rinfo);
+            return new SyncTagDataPacket(m);
         }
     }
 

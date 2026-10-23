@@ -1,7 +1,6 @@
 package jackiecrazy.wardance.handlers;
 
 import jackiecrazy.footwork.api.CombatDamageSource;
-import jackiecrazy.footwork.api.FootworkDamageTypeTags;
 import jackiecrazy.footwork.capability.action.ActionData;
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.capability.resources.ICombatCapability;
@@ -15,6 +14,7 @@ import jackiecrazy.footwork.utils.StealthUtils;
 import jackiecrazy.footwork.utils.TargetingUtils;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.api.WarAttributes;
+import jackiecrazy.wardance.api.WarTags;
 import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
 import jackiecrazy.wardance.capability.permission.PermissionData;
 import jackiecrazy.wardance.capability.stylish.StylishCapability;
@@ -343,14 +343,17 @@ public class CombatHandler {
                 boolean canBreach = uke instanceof Player;
 
                 final HitInfo sweepInfo = WeaponStats.getHitInfo(seme.getMainHandItem(), seme, CombatUtils.getAttackState(seme));
-                sweepInfo.runEffects(seme, seme, true, false, semeCap.isOffhandAttack() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, seme.getMainHandItem());
-                sweepInfo.runEffects(seme, uke, false, false, semeCap.isOffhandAttack() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, seme.getMainHandItem());
+                if(sweepInfo!=null) {
+                    sweepInfo.runEffects(seme, seme, true, false, semeCap.isOffhandAttack() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, seme.getMainHandItem());
+                    sweepInfo.runEffects(seme, uke, false, false, semeCap.isOffhandAttack() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, seme.getMainHandItem());
+                }
                 if (e.getSource() instanceof CombatDamageSource cds) {
                     cds.setKnockbackPercentage((float) sweepInfo.getKnockback());
                     cds.setCrit(sweepInfo.isCrit());
                     cds.setCritDamage((float) sweepInfo.getCritDamage());
                     cds.setArmorReductionPercentage((float) sweepInfo.armor_pierce);
                     cds.setKnockbackVector(sweepInfo.knockback_direction());
+                    cds.flagBreach(sweepInfo.canBreach());
                 }
 
                 //directly cancel a 0 damage attack at this stage
@@ -413,7 +416,7 @@ public class CombatHandler {
                 } else {
                     //handle stamina consumption on everything else
                     if (!semeCap.alreadyProc("oncePerAttack")) {//first hit of a multihit attack this tick, add combo based on state
-                        double percRed = e.getSource().is(WarDance.NO_SPIRIT_COST) ? 1 : semeCap.doConsumeSpirit(atkMult) / atkMult;
+                        double percRed = e.getSource().is(WarTags.NO_SPIRIT_COST) ? 1 : semeCap.doConsumeSpirit(atkMult) / atkMult;
                         semeCap.tickProc(SPIRITKB, percRed);
                         StylishData.getCap(seme).processAttack(false);
                         StylishData.getCap(seme).addCombo(0.05f, e.getSource().getMsgId());
@@ -695,8 +698,10 @@ public class CombatHandler {
         if (ds.getEntity() instanceof LivingEntity trueSource) {
             final ICombatCapability semeCap = CombatData.getCap(trueSource);
             final HitInfo sweepInfo = WeaponStats.getHitInfo(trueSource.getMainHandItem(), trueSource, CombatUtils.getAttackState(trueSource));
-            sweepInfo.runEffects(trueSource, trueSource, true, true, semeCap.isOffhandAttack() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, trueSource.getMainHandItem());
-            sweepInfo.runEffects(trueSource, uke, false, true, semeCap.isOffhandAttack() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, trueSource.getMainHandItem());
+            if(sweepInfo!=null) {
+                sweepInfo.runEffects(trueSource, trueSource, true, true, semeCap.isOffhandAttack() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, trueSource.getMainHandItem());
+                sweepInfo.runEffects(trueSource, uke, false, true, semeCap.isOffhandAttack() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, trueSource.getMainHandItem());
+            }
             if (sweepInfo.getDrag() != null) {
                 FlyingWeaponEntity fwe = ds.getDirectEntity() instanceof FlyingWeaponEntity f ? f : FlyingWeaponData.getCap(trueSource).getWeapon(InteractionHand.MAIN_HAND).orElse(null);
                 if (fwe != null) fwe.drag(uke, sweepInfo.getDrag().strength(), sweepInfo.getDrag().duration());
@@ -709,7 +714,7 @@ public class CombatHandler {
             }
 
             //consume stamina if we didn't do it yet, somehow
-            if (!semeCap.alreadyProc("oncePerAttack") && !source.is(WarDance.NO_SPIRIT_COST) && !source.is(FootworkDamageTypeTags.SKILL)) {
+            if (!semeCap.alreadyProc("oncePerAttack") && !source.is(WarTags.NO_SPIRIT_COST)) {
                 final float exhausted = semeCap.doConsumeSpirit((float) (e.getAmount() * sweepInfo.spirit_multiplier()));
                 cap.recordDamage(exhausted);
                 e.setAmount(e.getAmount() - exhausted);
@@ -731,9 +736,8 @@ public class CombatHandler {
 
         final boolean alert = StealthUtils.INSTANCE.getAwareness(ds.getEntity() instanceof LivingEntity le ? le : null, uke) == StealthUtils.Awareness.ALERT;
         final boolean skipDarkTide = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || source.is(WarDance.NO_DARKTIDE_DMG)
-                || uke.getType().is(MobSpecs.NO_DARKTIDE)
-                || source.is(FootworkDamageTypeTags.SKILL);
+                || source.is(WarTags.NO_DARKTIDE_DMG)
+                || uke.getType().is(MobSpecs.NO_DARKTIDE);
         final boolean environmentalDamage = (source.getEntity() == null);
         final boolean nonMeleeDamage = source.isIndirect() || !(source.getEntity() instanceof LivingEntity le);//|| CombatUtils.getAttackState(le) == WeaponStats.AttackState.UNDEFINED;//skip the whole darktide spiel
         //nonplayers cannot hold on and will vaporize if the damage is too high

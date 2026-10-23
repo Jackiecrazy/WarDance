@@ -5,6 +5,7 @@ import jackiecrazy.footwork.api.FootworkDamageArchetype;
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.motionframe.*;
 import jackiecrazy.footwork.move.motionframe.render.RenderItemGroup;
 import jackiecrazy.footwork.move.motionframe.render.RenderNode;
@@ -14,7 +15,7 @@ import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.api.WarAttributes;
 import jackiecrazy.wardance.config.MobSpecs;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -80,7 +81,7 @@ public class TimberfallEntity extends ThrownWeaponEntity {
     public TimberfallEntity(EntityType<? extends FlyingItemEntity> type,
                             Level level) {
         super(type, level);
-        setState(STATE.THROW_NATURAL);
+        setState(FlyingWeaponState.THROW_NATURAL);
         setEffect(FlyingWeaponEffect.WEAPON);
         setHeldItem(new ItemStack(Items.IRON_AXE));
         setCosmeticItem(GROWTH_STAGE[0]);
@@ -135,7 +136,7 @@ public class TimberfallEntity extends ThrownWeaponEntity {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
-        if (dormant && getState() == STATE.THROW_NATURAL) {
+        if (dormant && getState() == FlyingWeaponState.THROW_NATURAL) {
             grow();
             if (height > 2) {
                 boolean fallen = false;
@@ -150,7 +151,7 @@ public class TimberfallEntity extends ThrownWeaponEntity {
                     }
                 }
             }
-        } else if (getState() == STATE.FOLLOW && isIdle()) {
+        } else if (getState() == FlyingWeaponState.FOLLOW && isIdle()) {
             remove(RemovalReason.UNLOADED_WITH_PLAYER);
         }
     }
@@ -168,7 +169,7 @@ public class TimberfallEntity extends ThrownWeaponEntity {
     }
 
     public boolean canBeCollidedWith() {
-        return super.canBeCollidedWith() || dormant || getState() == STATE.FOLLOW;
+        return super.canBeCollidedWith() || dormant || getState() == FlyingWeaponState.FOLLOW;
     }
 
     @Override
@@ -189,7 +190,7 @@ public class TimberfallEntity extends ThrownWeaponEntity {
 
     @Override
     public void push(Entity pusher) {
-        if (height < 2 || getState() == STATE.FOLLOW) return;
+        if (height < 2 || getState() == FlyingWeaponState.FOLLOW) return;
         //collapse
         super.push(pusher);
         fallOn(pusher);
@@ -211,11 +212,11 @@ public class TimberfallEntity extends ThrownWeaponEntity {
 //    }
 
     private void fallOn(Entity pusher) {
-        if (pusher == null || getState() == STATE.FOLLOW) return;
+        if (pusher == null || getState() == FlyingWeaponState.FOLLOW) return;
         lockPos(position());
         setUniversalOffset(new Vec3(0, 0, 0));//reset universal offset. Y-1 is naturally applied during render to center the weapon when thrown
         lockLook(pusher.position().subtract(position()).multiply(1, 0, 1));
-        setState(STATE.FOLLOW);
+        setState(FlyingWeaponState.FOLLOW);
         queuePath(FALL);
         setInteractionRange(height);
         //setIntangible(false);
@@ -231,7 +232,7 @@ public class TimberfallEntity extends ThrownWeaponEntity {
 
     @Override
     protected boolean onHitEntity(List<Entity> targets) {
-        if (getState() != STATE.FOLLOW||intangible()) return false;
+        if (getState() != FlyingWeaponState.FOLLOW||intangible()) return false;
         targets = targets.stream().distinct()
                 .filter(tg -> tg != this && tg != owner && !alreadyHit.contains(tg) &&
                         ((tg instanceof ThrownWeaponEntity twe && twe.isAttackable()) || (!TargetingUtils.isAlly(tg, owner) &&

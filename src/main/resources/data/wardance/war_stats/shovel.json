@@ -10,7 +10,7 @@
     "draw": "vault while attacking under you. "
   },
   "#shovel": {
-    "attack": 150,
+    "attack": 25,
     "defend": 0.7,
     "standing": {
       "tags": ["defense", "punish"],

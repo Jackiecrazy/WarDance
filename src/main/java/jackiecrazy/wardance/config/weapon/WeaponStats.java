@@ -391,6 +391,7 @@ public class WeaponStats extends SimpleJsonResourceReloadListener {
             for (int i = 0; i < sweeps.length; i++) {
                 sweeps[i] = SweepAttack.DEFAULT_FAN.clone().asGroup();
             }
+            sweeps[AttackState.AERIAL.ordinal()] = Animation.UPPERCUT;
             sweeps[AttackState.GUARD_COUNTER.ordinal()] = Animation.FLURRY;
             sweeps[AttackState.THROW.ordinal()] = Throw.DEFAULT;
             sweeps[AttackState.PICKUP_FLOURISH.ordinal()] = Animation.CIRCLE;

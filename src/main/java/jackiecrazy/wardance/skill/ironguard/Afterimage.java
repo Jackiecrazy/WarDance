@@ -22,7 +22,7 @@ public class Afterimage extends IronGuard {
             final float cost = procPoint.getPostureConsumption() * stats.getEffectiveness();
             SkillUtils.createCloud(caster.level(), caster, caster.getX(), caster.getY(), caster.getZ(), cost, ParticleTypes.LARGE_SMOKE);
             for (LivingEntity e : caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(cost))) {
-                if (e.distanceToSqr(caster) < cost * cost) {
+                if (e.distanceToSqr(caster) < cost * cost && e!=caster) {
                     e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100));
                 }
             }

@@ -184,6 +184,14 @@
       "duration": 40,
       "easing": "IN_OUT_SINE",
       "no_flip": true,
+      "on_swing": {
+        "run_actions": [
+          {
+            "ID": "attach_action",
+            "effect": "wardance:shield_landing"
+          }
+        ]
+      },
       "frames": [
         {
           "direction": [
@@ -209,96 +217,9 @@
               }
             },
             "on_terrain_impact": {
-              "sound": "minecraft:entity.zombie.attack_wooden_door",
-              "run_actions": [
-                {
-                  "ID": "pin",
-                  "duration": 30,
-                  "recipient": "caster"
-                }, {
-                  "ID": "play_particle",
-                  "particle": "minecraft:block",
-                  "particle_parameters": "stone",
-                  "position": {
-                    "ID": "foot_position",
-                    "reference_point": "target",
-                    "delta": {
-                      "ID": "vector",
-                      "x": 5,
-                      "y": 0,
-                      "z": 5
-                    },
-                    "quantity": 100
-                  }
-                }, {
-                  "ID": "project_hitbox",
-                  "max_time": 1,
-                  "selector": {
-                    "ID": "selector",
-                    "filter": {
-                      "ID": "condition",
-                      "condition": {
-                        "ID": "!allied_to"
-                      }
-                    },
-                    "position": {
-                      "ID": "foot_position",
-                      "reference_point": "target"
-                    },
-                    "range": 5
-                  },
-                  "actions": [
-                    {
-                      "ID": "add_effect",
-                      "effect": "footwork:unsteady",
-                      "potency": 0,
-                      "duration": 100,
-                      "repeatable": true,
-                      "visible": false
-                    }
-                  ]
-                }, {
-                  "ID": "project_hitbox",
-                  "max_time": 1,
-                  "selector": {
-                    "ID": "selector",
-                    "filter": {
-                      "ID": "condition",
-                      "condition": {
-                        "ID": "allied_to"
-                      }
-                    },
-                    "position": {
-                      "ID": "foot_position",
-                      "reference_point": "target"
-                    },
-                    "range": 5
-                  },
-                  "actions": [
-                    {
-                      "ID": "add_effect",
-                      "effect": "footwork:fortification",
-                      "potency": 1,
-                      "duration": 100,
-                      "repeatable": true,
-                      "visible": false
-                    }
-                  ]
-                }
-              ]
+              "sound": "minecraft:entity.zombie.attack_wooden_door"
             },
             "guard_frames": 40
-          }
-        },{
-          "direction": [
-            0, -1, 0.3
-          ],
-          "offset": [
-            0, 0, 1
-          ],
-          "render_rotation": [0, 1, 0, 90],
-          "effects": {
-            "effects": ["WEAPON", "LOCK_ORIENTATION"]
           }
         }
       ],

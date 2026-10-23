@@ -1,27 +1,18 @@
 package jackiecrazy.wardance.mixin;
 
-import jackiecrazy.wardance.api.IFlameDance;
 import jackiecrazy.wardance.capability.status.Marks;
-import jackiecrazy.wardance.entity.FlyingWeaponEntity;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import jackiecrazy.wardance.skill.styles.two.FlameDance;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import org.joml.Vector3f;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = Entity.class, priority = 9000)
-public abstract class FlameDanceMixin implements IFlameDance {
+public abstract class FlameDanceMixin {
 
 //    @Unique
 //    @Override

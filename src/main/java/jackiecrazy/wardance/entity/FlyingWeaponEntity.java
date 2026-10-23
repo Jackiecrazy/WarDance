@@ -2,9 +2,11 @@ package jackiecrazy.wardance.entity;
 
 import jackiecrazy.footwork.api.CombatDamageSource;
 import jackiecrazy.footwork.api.FootworkDamageArchetype;
+import jackiecrazy.footwork.api.FootworkSerializers;
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.motionframe.*;
 import jackiecrazy.footwork.move.motionframe.render.RenderItemGroup;
 import jackiecrazy.footwork.move.utils.ArgumentContext;
@@ -52,17 +54,18 @@ public class FlyingWeaponEntity extends FlyingItemEntity implements IDrag {
     protected static final EntityDataAccessor<Float> DRAG_STRENGTH = SynchedEntityData.defineId(FlyingWeaponEntity.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(FlyingWeaponEntity.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> DRAG_TIME = SynchedEntityData.defineId(FlyingWeaponEntity.class, EntityDataSerializers.INT);
-    protected static final EntityDataAccessor<MotionManager> DRAG_POSE = SynchedEntityData.defineId(FlyingWeaponEntity.class, MotionManager.SERIALIZER);
+    protected static final EntityDataAccessor<MotionManager> DRAG_POSE = SynchedEntityData.defineId(FlyingWeaponEntity.class, FootworkSerializers.MM.get());
     protected static final EntityDataAccessor<Vector3f> DRAG_OFFSET = SynchedEntityData.defineId(FlyingWeaponEntity.class, EntityDataSerializers.VECTOR3);
     protected final List<Entity> alreadyHit = new ArrayList<>();
     protected HashMap<Entity, Integer> dragging = new HashMap<>();
     protected HitInfo cacheInfo;
     protected HitEffects terrainEffects = null;
     protected List<Skill> payload = new ArrayList<>();
-    protected Skill activeSkill=null;
+    protected Skill activeSkill = null;
     protected WeaponStats.AttackState attackState;
     protected Skill skillUsed = null;
     protected boolean fading = false;
+
     public FlyingWeaponEntity(EntityType<? extends FlyingItemEntity> type, Level level) {
         //keep hitframes separate and logged here.
         //keep defense frames here?
@@ -267,7 +270,7 @@ public class FlyingWeaponEntity extends FlyingItemEntity implements IDrag {
                 TagKey<DamageType> tag = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.tryParse(s));
                 ret.flag(tag);
             }
-        if(activeSkill!=null)
+        if (activeSkill != null)
             ret.setSkillUsed(activeSkill);
         return ret;
     }
@@ -288,7 +291,7 @@ public class FlyingWeaponEntity extends FlyingItemEntity implements IDrag {
 
     @Override
     protected void handleBlockCollisions() {
-        if (getState() == STATE.THROW_NATURAL) {
+        if (getState() == FlyingWeaponState.THROW_NATURAL) {
             if (getDeltaMovement().lengthSqr() == 0) return;
 
             BlockHitResult hit = level().clip(new ClipContext(position(), position().add(getDeltaMovement()), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
@@ -305,7 +308,7 @@ public class FlyingWeaponEntity extends FlyingItemEntity implements IDrag {
         RenderItemGroup temp = getCosmeticItem();
         setHeldItem(getHeldItem().copyWithCount(1));
         setCosmeticItem(temp);
-        getEntityData().set(CURRENT_STATE, STATE.THROW_NATURAL);
+        getEntityData().set(CURRENT_STATE, FlyingWeaponState.THROW_NATURAL);
         //setEffect(FlyingWeaponEffect.WEAPON);
         entityData.set(IDLE_TICK, 0);
         setDeltaMovement(to.subtract(position()).normalize().scale(strength));
@@ -332,7 +335,7 @@ public class FlyingWeaponEntity extends FlyingItemEntity implements IDrag {
 
     @Override
     public boolean isIdle() {
-        return super.isIdle() && getState() == STATE.FOLLOW;
+        return super.isIdle() && getState() == FlyingWeaponState.FOLLOW;
     }
 
     @Override
@@ -359,8 +362,9 @@ public class FlyingWeaponEntity extends FlyingItemEntity implements IDrag {
                 }
                 setEffect(effects.getEffects().toArray(new FlyingWeaponEffect[0]));
             }
+            boolean newHit = cacheInfo != effects.getHit();
             cacheInfo = effects.getHit();
-            if (effects.reset_hit())
+            if (Boolean.TRUE.equals(effects.reset_hit()) || (Boolean.FALSE.equals(effects.reset_hit()) && newHit))
                 alreadyHit.clear();
             if (effects.shouldUndrag())
                 unDrag(false);
@@ -433,7 +437,7 @@ public class FlyingWeaponEntity extends FlyingItemEntity implements IDrag {
         setTetheringEntity(target);
         getEntityData().set(DRAG_TIME, duration);
         int snapTime = 5;
-        if (target instanceof LivingEntity e&& getOwner() != null) {
+        if (target instanceof LivingEntity e && getOwner() != null) {
             double fighting = Mth.clamp(CombatData.getCap(e).getMaxPosture() / (CombatData.getCap(getOwner()).getMaxPosture() * strength), 1, 20);
             fighting *= fighting;
             snapTime = (int) (fighting * 6);

@@ -3,6 +3,7 @@ package jackiecrazy.wardance.entity;
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingItemEntity;
 import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponEffect;
+import jackiecrazy.footwork.entity.flyingweapon.FlyingWeaponState;
 import jackiecrazy.footwork.move.motionframe.render.RenderItemGroup;
 import jackiecrazy.footwork.move.motionframe.render.RenderNode;
 import jackiecrazy.footwork.utils.GeneralUtils;
@@ -10,6 +11,8 @@ import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.capability.aerial.AerialModeData;
 import jackiecrazy.wardance.networking.CombatChannel;
 import jackiecrazy.wardance.networking.movement.ResetAirJumpPacket;
+import jackiecrazy.wardance.registries.WarEntities;
+import jackiecrazy.wardance.registries.WarSerializers;
 import jackiecrazy.wardance.utils.CombatUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,7 +43,6 @@ import net.minecraftforge.network.PacketDistributor;
 import java.util.List;
 
 public class GrappleEntity extends FlyingItemEntity {
-    public static final EntityDataSerializer<ACTION> RETRACTING = EntityDataSerializer.simpleEnum(ACTION.class);
     public static final int SQDIST = 5;
     public static final int MAXDIST = 32;
     /*
@@ -55,7 +57,7 @@ public class GrappleEntity extends FlyingItemEntity {
     gonna be a bit creative with the fields here.
      */
     protected static final EntityDataAccessor<Float> TETHER_LENGTH = SynchedEntityData.defineId(GrappleEntity.class, EntityDataSerializers.FLOAT);
-    protected static final EntityDataAccessor<ACTION> RETRACT = SynchedEntityData.defineId(GrappleEntity.class, RETRACTING);
+    protected static final EntityDataAccessor<GrappleAction> RETRACT = SynchedEntityData.defineId(GrappleEntity.class, WarSerializers.ACTION.get());
     private boolean hooked = false;
     private Entity hookedEntity = null;
     private double hookEntityOffset = 0;
@@ -72,12 +74,12 @@ public class GrappleEntity extends FlyingItemEntity {
         setEffect(FlyingWeaponEffect.WEAPON);
     }
 
-    private ACTION getRetractAction(){
+    private GrappleAction getRetractAction(){
         return getEntityData().get(RETRACT);
     }
 
     public double getHookStrength() {
-        return getRetractAction() == ACTION.ZIP ? 2 : hookStrength;
+        return getRetractAction() == GrappleAction.ZIP ? 2 : hookStrength;
     }
 
     public GrappleEntity setHookStrength(double hookStrength) {
@@ -101,7 +103,7 @@ public class GrappleEntity extends FlyingItemEntity {
 
     @Override
     public void updateTetheringVelocity() {
-        if (getRetractAction() != ACTION.NONE) {
+        if (getRetractAction() != GrappleAction.NONE) {
             super.updateTetheringVelocity(); //pull phase
         }
     }
@@ -188,8 +190,8 @@ public class GrappleEntity extends FlyingItemEntity {
     }
 
     @Override
-    public STATE getState() {
-        return getMotionTarget() != getOwner() ? STATE.THROW_TRACK : STATE.THROW_NATURAL;
+    public FlyingWeaponState getState() {
+        return getMotionTarget() != getOwner() ? FlyingWeaponState.THROW_TRACK : FlyingWeaponState.THROW_NATURAL;
     }
 
     @Override
@@ -201,7 +203,7 @@ public class GrappleEntity extends FlyingItemEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(TETHER_LENGTH, 0f);
-        this.entityData.define(RETRACT, ACTION.NONE);
+        this.entityData.define(RETRACT, GrappleAction.NONE);
     }
 
     /**
@@ -212,16 +214,16 @@ public class GrappleEntity extends FlyingItemEntity {
     @Override
     public Entity getTetheredEntity() {
         if (!hooked) return null;
-        if (getRetractAction() == ACTION.ZIP) return this;
-        if (getOwner().isShiftKeyDown() || getRetractAction() == ACTION.YANK) return getOwner();
+        if (getRetractAction() == GrappleAction.ZIP) return this;
+        if (getOwner().isShiftKeyDown() || getRetractAction() == GrappleAction.YANK) return getOwner();
         return hookedEntity == null ? this : hookedEntity;
     }
 
     @Override
     public Entity getTetheringEntity() {
         if (!hooked) return null;
-        if (getRetractAction() == ACTION.ZIP) return getOwner();
-        if (getOwner().isShiftKeyDown() || getRetractAction() == ACTION.YANK) return hookedEntity;
+        if (getRetractAction() == GrappleAction.ZIP) return getOwner();
+        if (getOwner().isShiftKeyDown() || getRetractAction() == GrappleAction.YANK) return hookedEntity;
         return getOwner();
     }
 
@@ -254,7 +256,7 @@ public class GrappleEntity extends FlyingItemEntity {
             }
             swing();
         }
-        boolean yank = getOwner().isShiftKeyDown() || (getRetractAction() == ACTION.YANK);
+        boolean yank = getOwner().isShiftKeyDown() || (getRetractAction() == GrappleAction.YANK);
         //server side velocity stuff
         if (isAlive()) {//!level().isClientSide &&
             //general sanity death checks
@@ -277,11 +279,11 @@ public class GrappleEntity extends FlyingItemEntity {
                 if (hookedEntity instanceof ThrownWeaponEntity fwe) {
 
                     if (yank) {
-                        fwe.setState(STATE.THROW_NATURAL);
+                        fwe.setState(FlyingWeaponState.THROW_NATURAL);
                         hookEntityOffset = 0;
                         setTetherLength(0);
-                        retract(ACTION.YANK);
-                    } else retract(ACTION.ZIP);
+                        retract(GrappleAction.YANK);
+                    } else retract(GrappleAction.ZIP);
                     if (getOwner() instanceof Player p && fwe.distanceToSqr(p) < SQDIST) {
                         boolean picked = fwe.pickup(p);
                         remove(RemovalReason.DISCARDED);
@@ -311,8 +313,8 @@ public class GrappleEntity extends FlyingItemEntity {
                 }
             } else if (hookedHit != null) {
                 //hooked a block
-                if (getRetractAction() == ACTION.YANK) ripBlock();
-                else if (getRetractAction() == ACTION.ZIP && distanceToSqr(getOwner()) < 2) unhookAndJump(getOwner(), true);
+                if (getRetractAction() == GrappleAction.YANK) ripBlock();
+                else if (getRetractAction() == GrappleAction.ZIP && distanceToSqr(getOwner()) < 2) unhookAndJump(getOwner(), true);
             }
             getOwner().fallDistance = 1;
         }
@@ -351,7 +353,7 @@ public class GrappleEntity extends FlyingItemEntity {
                     fwe.setOwner(p);
                     fwe.moveTo(pos.x, pos.y, pos.z);
                     fwe.setInteractionRange(1);
-                    fwe.setState(STATE.THROW_NATURAL);
+                    fwe.setState(FlyingWeaponState.THROW_NATURAL);
                     fwe.setIntangible(true);
                     level().addFreshEntity(fwe);
                     hookedHit = null;
@@ -364,11 +366,11 @@ public class GrappleEntity extends FlyingItemEntity {
     }
 
     public boolean swinging() {
-        return !isRemoved() && hooked && hookedHit!=null && getRetractAction() == ACTION.NONE;
+        return !isRemoved() && hooked && hookedHit!=null && getRetractAction() == GrappleAction.NONE;
     }
 
 
-    public void retract(ACTION act) {
+    public void retract(GrappleAction act) {
         entityData.set(RETRACT, act);
         switch (act) {
             case RELEASE -> this.remove(RemovalReason.DISCARDED);//ezpz no more vector changes
@@ -475,7 +477,4 @@ public class GrappleEntity extends FlyingItemEntity {
 
     }
 
-    public enum ACTION {
-        NONE, RELEASE, JUMP, YANK, ZIP
-    }
 }

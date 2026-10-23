@@ -1,6 +1,7 @@
-package jackiecrazy.wardance.entity;
+package jackiecrazy.wardance.registries;
 
 import jackiecrazy.wardance.WarDance;
+import jackiecrazy.wardance.entity.*;
 import jackiecrazy.wardance.entity.skill.*;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;

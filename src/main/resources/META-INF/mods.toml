@@ -60,6 +60,12 @@ A mod about in-combat resources. Dodge, parry, stun, and dual-wield your way to 
     ordering="AFTER"
     side="BOTH"
 [[dependencies.wardance]]
+    modId="attributizer"
+    mandatory=true
+    versionRange="[3.2,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.wardance]]
     modId="cloakanddagger"
     mandatory=false
     ordering="AFTER"

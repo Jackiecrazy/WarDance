@@ -47,6 +47,7 @@ roof cling: jump when within half a block of the ceiling to stick
     default void setAerialMode(boolean toggle){
         setAerialMode(toggle?30:-1);
     }
+    void setStallFrames(int ticks);
     void alterGravity(int ticks, double speed);
     void tick();
     void resetSpeed();

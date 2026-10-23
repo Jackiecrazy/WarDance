@@ -1,7 +1,7 @@
 // QuiverMenu.java
 package jackiecrazy.wardance.capability.quiver;
 
-import jackiecrazy.wardance.WarContainers;
+import jackiecrazy.wardance.registries.WarContainers;
 import jackiecrazy.wardance.config.weapon.WeaponStats;
 import jackiecrazy.wardance.networking.CombatChannel;
 import jackiecrazy.wardance.networking.sync.SyncQuiverPacket;
@@ -160,6 +160,13 @@ public class QuiverMenu extends AbstractContainerMenu {
                 ItemStack stack = s.getItem();
                 stack.getOrCreateTag().putInt("quiverColorIndex", slotId/QuiverData.SLOTS_PER_QUIVER);
                 stack.getOrCreateTag().putInt("quiverSlotIndex", slotId%QuiverData.SLOTS_PER_QUIVER);
+            }
+        }else{
+            Slot s = getSlot(slotId);
+            if (s.getItem().getMaxStackSize() == 1) {
+                ItemStack stack = s.getItem();
+                stack.getOrCreateTag().remove("quiverColorIndex");
+                stack.getOrCreateTag().remove("quiverSlotIndex");
             }
         }
         if (!player.level().isClientSide) {

@@ -18,7 +18,7 @@ import jackiecrazy.wardance.event.BasicSweepEvent;
 import jackiecrazy.wardance.mixin.SifuDropsMixin;
 import jackiecrazy.wardance.skill.SkillColors;
 import jackiecrazy.wardance.skill.SkillData;
-import jackiecrazy.wardance.skill.WarSkills;
+import jackiecrazy.wardance.registries.WarSkills;
 import jackiecrazy.wardance.skill.styles.ColorRestrictionStyle;
 import jackiecrazy.wardance.utils.DamageUtils;
 import jackiecrazy.wardance.utils.MobilityUtils;

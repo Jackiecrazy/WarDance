@@ -9,10 +9,9 @@ import jackiecrazy.footwork.utils.ActionJsonAdapters;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.entity.IRicochetPriority;
 import jackiecrazy.wardance.entity.ThrownWeaponEntity;
-import jackiecrazy.wardance.entity.WarEntities;
+import jackiecrazy.wardance.registries.WarEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -74,6 +73,7 @@ public class JackpotCoin extends Entity implements IRicochetPriority {
             twe.setBounce(2);
             twe.setEffect(FlyingWeaponEffect.WEAPON, FlyingWeaponEffect.AFTERIMAGE);
             twe.setGravity(0);
+            twe.setDeltaMovement(twe.getDeltaMovement().scale(1.2));
             if (!twe.ricochet()) {
                 twe.yeet(position().add((WarDance.rand.nextDouble() - 0.5) * 5, (WarDance.rand.nextDouble()) * -5, (WarDance.rand.nextDouble() - 0.5) * 5), 2);
                 twe.setPierce(999);

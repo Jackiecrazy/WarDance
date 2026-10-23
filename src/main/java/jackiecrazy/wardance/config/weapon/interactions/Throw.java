@@ -167,7 +167,7 @@ public class Throw extends WeaponInteractions.WeaponInteraction {
         WarDance.LOGGER.debug("owner is at  "+e.getOwner().position());
         WarDance.LOGGER.debug("weapon currently at"+e.position());
         Vec3 randomDrift = new Vec3((WarDance.rand.nextFloat() * 2 - 1) * getDrift().x, (WarDance.rand.nextFloat() * 2 - 1) * getDrift().y, (WarDance.rand.nextFloat() * 2 - 1) * getDrift().z);
-        e.setPos(e.position().add(randomDrift).add(MovementUtils.resolveVelocity(e.getDeltaMovement().normalize(), offset, false)));
+        e.setPos(e.position().add(randomDrift).add(MovementUtils.resolveVelocity(e.getOwner().getDeltaMovement().add(e.getOwner().getLookAngle()).normalize(), offset, false)));
         WarDance.LOGGER.debug("readjusted thrown item position to "+e.position());
         e.setImpactActions(on_impact);
         e.setEmbedActions(on_embed);

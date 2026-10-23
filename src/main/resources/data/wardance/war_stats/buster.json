@@ -55,9 +55,6 @@
             }
           ],
           "override": {
-            "on_swing": {
-              "command": "/effect clear @s footwork:fortification"
-            },
             "animations": [
               {
                 "frames": [
@@ -386,6 +383,68 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "draw_attack": {
+      "tags": ["damage", "control", "punish"],
+      "type": "animation",
+      "on_swing": {
+        "guard_frames": 10,
+        "run_actions": [
+          {
+            "ID": "add_effect",
+            "effect": "footwork:fortification",
+            "potency": 0,
+            "duration": 70,
+            "stacking": "MAX_DURATION"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "duration": 15,
+          "easing": "IN_CUBIC",
+          "frames": [
+            {
+              "direction": [
+                0, 1, 0
+              ],
+              "offset": [
+                0, 0, 1
+              ],
+              "effects": {
+                "attack_info": {
+                  "spirit_multiplier": 0,
+                  "hit_other": {
+                    "run_actions": [
+                      {
+                        "ID": "pin",
+                        "duration": 30
+                      }
+                    ]
+                  }
+                },
+                "effects": [
+                  "WEAPON", "TRAIL", "LOCK_POSITION","LOCK_ORIENTATION"
+                ]
+              }
+            }, {
+              "direction": [
+                0, 0, 1
+              ],
+              "offset": [
+                0, 0, 1
+              ]
+            }, {
+              "direction": [
+                0, -1, 0.4
+              ],
+              "offset": [
+                0, 0, 1
+              ]
+            }
+          ]
         }
       ]
     }

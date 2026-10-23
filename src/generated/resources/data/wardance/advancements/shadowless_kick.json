@@ -1,5 +1,5 @@
 {
-  "parent": "wardance:wrestle",
+  "parent": "wardance:root",
   "criteria": {
     "skill": {
       "conditions": {

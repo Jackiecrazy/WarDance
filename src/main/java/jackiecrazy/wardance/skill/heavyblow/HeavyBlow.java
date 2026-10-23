@@ -3,6 +3,7 @@ package jackiecrazy.wardance.skill.heavyblow;
 import jackiecrazy.footwork.capability.resources.CombatData;
 import jackiecrazy.footwork.utils.EffectUtils;
 import jackiecrazy.footwork.utils.GeneralUtils;
+import jackiecrazy.wardance.registries.WarSkills;
 import jackiecrazy.wardance.skill.*;
 import jackiecrazy.wardance.utils.SkillUtils;
 import net.minecraft.util.Mth;

@@ -186,7 +186,6 @@
           "knockback": 1,
           "damage_scale": 1,
           "posture_scale": 1.0,
-          "armor_pierce": 0.5,
           "crit": true,
           "hit_self_velocity": [
             0, 0, 0
@@ -210,8 +209,7 @@
       "tags": ["duel", "mobility"],
       "type": "animation",
       "on_swing": {
-        "sound": "minecraft:entity.player.attack.sweep",
-        "parry_frames": 6
+        "sound": "minecraft:entity.player.attack.sweep"
       },
       "animations": [
         {
@@ -237,6 +235,9 @@
                   ],
                   "hit_self": {
                     "velocity": [0, 0.5, 0]
+                  },
+                  "hit_other": {
+                    "stall": 15
                   }
                 }
               }
@@ -279,7 +280,7 @@
         ]
       }
     },
-    "throw": {
+    "draw_attack": {
       "tags": ["pressure", "damage"],
       "drift": [0.5, 0.5, 0.5],
       "interactions": [],
@@ -329,6 +330,46 @@
             "on_impact": [
               {
                 "ID": "remove"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "throw": {
+      "tags": ["control", "damage"],
+      "interactions": [],
+      "overrides": [
+        {
+          "condition": {
+            "ID": "consume_resource",
+            "format": "NUMBER",
+            "resource": "SPIRIT",
+            "amount": 10
+          },
+          "override": {
+            "type": "animation",
+            "duration": 7,
+            "easing": "IN_OUT_SINE",
+            "frames": [
+              {
+                "direction": [
+                  0, 0, 1
+                ],
+                "offset": [
+                  0, 0, 0
+                ],
+                "knockback": 3,
+                "damage_scale": 1,
+                "posture_scale": 1.0,
+                "armor_pierce_percentage": 1
+              }, {
+                "direction": [
+                  0, 0, 1
+                ],
+                "offset": [
+                  0, 0, 0.6
+                ]
               }
             ]
           }

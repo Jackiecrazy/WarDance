@@ -25,7 +25,7 @@ public class SweepAnimationBuilder {
             new MotionFrame(new Vec3(0, 0, 1), new Vec3(0, 0, -0.5), 60),
             new MotionFrame(new Vec3(0, 0, 1), new Vec3(0, 0, 1.5), 0)
     );
-    private static final List<MotionFrame> CIRCLE = List.of(
+    public static final List<MotionFrame> CIRCLE = List.of(
             new MotionFrame(new Vec3(0, 0, 1), new Vec3(0, 0, 1), new Vector4d(0, 0, 1, 90)),
             new MotionFrame(new Vec3(-1, 0, 0), new Vec3(0, 0, 1), new Vector4d(-1, 0, 0, 90)),
             new MotionFrame(new Vec3(0, 0, -1), new Vec3(0, 0, 1), new Vector4d(0, 0, -1, 90)),

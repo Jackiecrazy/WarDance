@@ -1,10 +1,8 @@
 package jackiecrazy.wardance.networking.movement;
 
-import jackiecrazy.wardance.capability.aerial.AerialModeData;
-import jackiecrazy.wardance.capability.aerial.IAerialMode;
 import jackiecrazy.wardance.capability.flyingweapon.FlyingWeaponData;
 import jackiecrazy.wardance.capability.flyingweapon.IFlyingWeapon;
-import jackiecrazy.wardance.entity.GrappleEntity;
+import jackiecrazy.wardance.entity.GrappleAction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -14,9 +12,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class UnhookPacket {
-    private final GrappleEntity.ACTION act;
+    private final GrappleAction act;
 
-    public UnhookPacket(GrappleEntity.ACTION a) {
+    public UnhookPacket(GrappleAction a) {
         act=a;
     }
 
@@ -32,7 +30,7 @@ public class UnhookPacket {
 
         @Override
         public UnhookPacket apply(FriendlyByteBuf packetBuffer) {
-            return new UnhookPacket(GrappleEntity.ACTION.values()[packetBuffer.readInt()]);
+            return new UnhookPacket(GrappleAction.values()[packetBuffer.readInt()]);
         }
     }
 

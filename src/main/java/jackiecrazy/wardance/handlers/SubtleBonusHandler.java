@@ -1,6 +1,7 @@
 package jackiecrazy.wardance.handlers;
 
 import jackiecrazy.footwork.capability.stylish.StylishData;
+import jackiecrazy.footwork.utils.GeneralUtils;
 import jackiecrazy.wardance.WarDance;
 import jackiecrazy.wardance.config.CombatConfig;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,7 +21,7 @@ public class SubtleBonusHandler {
         if (e.getDamageSource() == null) return;
         if (CombatConfig.adrenaline < 0) return;
         if (e.getDamageSource().getEntity() instanceof Player elb)
-            e.setLootingLevel(e.getLootingLevel() + (int) Math.max(0, (StylishData.getCap(elb).getCombo())));
+            e.setLootingLevel(e.getLootingLevel() + GeneralUtils.randomRound(Math.max(0, (StylishData.getCap(elb).getCombo()))));
     }
     @SubscribeEvent
     public static void exp(LivingExperienceDropEvent e) {
